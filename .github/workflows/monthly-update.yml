@@ -1,1 +1,43 @@
+name: Monthly data update
+
+on:
+  schedule:
+    # 06:00 UTC on the 5th of every month (10:00 in the UAE), so sources have
+    # time to publish the previous month.
+    - cron: "0 6 5 * *"
+  workflow_dispatch: {}   # adds a "Run workflow" button for manual runs
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run pipeline (2024-01 to last full month)
+        env:
+          IATI_API_KEY: ${{ secrets.IATI_API_KEY }}
+        run: python pipeline.py
+
+      - name: Commit updated data
+        run: |
+          git config user.name "observatory-bot"
+          git config user.email "observatory-bot@users.noreply.github.com"
+          git add data/indicators.json
+          if git diff --cached --quiet; then
+            echo "No changes in data."
+          else
+            git commit -m "Monthly data update $(date -u +%Y-%m-%d)"
+            git push
+          fi
+
+# If any step fails, GitHub emails the repository owner by default and the
+# website keeps showing the last good data file.
 
