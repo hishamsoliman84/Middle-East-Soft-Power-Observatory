@@ -1,0 +1,65 @@
+[
+ {
+  "month": "2024-12",
+  "date": "2024-12-11",
+  "iso3": "SAU",
+  "country": "Saudi Arabia",
+  "pillar": "sport_events",
+  "event": "FIFA confirms Saudi Arabia as 2034 World Cup host",
+  "event_ar": "الفيفا يؤكد استضافة السعودية لكأس العالم 2034"
+ },
+ {
+  "month": "2025-01",
+  "date": "2025-01-15",
+  "iso3": "QAT",
+  "country": "Qatar",
+  "pillar": "media_volume",
+  "event": "Gaza ceasefire deal announced after Qatar/Egypt mediation",
+  "event_ar": "إعلان اتفاق وقف إطلاق النار في غزة بعد وساطة قطرية ومصرية"
+ },
+ {
+  "month": "2025-06",
+  "date": "2025-06-13",
+  "iso3": "IRN",
+  "country": "Iran",
+  "pillar": "media_volume",
+  "event": "Israel–Iran war (13–24 June)",
+  "event_ar": "الحرب بين إسرائيل وإيران (13–24 يونيو)"
+ },
+ {
+  "month": "2025-10",
+  "date": "2025-10-13",
+  "iso3": "EGY",
+  "country": "Egypt",
+  "pillar": "media_volume",
+  "event": "Sharm el-Sheikh summit on Gaza ceasefire",
+  "event_ar": "قمة شرم الشيخ بشأن وقف إطلاق النار في غزة"
+ },
+ {
+  "month": "2025-11",
+  "date": "2025-11-01",
+  "iso3": "EGY",
+  "country": "Egypt",
+  "pillar": "digital_attention",
+  "event": "Grand Egyptian Museum opens",
+  "event_ar": "افتتاح المتحف المصري الكبير"
+ },
+ {
+  "month": "2025-11",
+  "date": "2025-11-03",
+  "iso3": "QAT",
+  "country": "Qatar",
+  "pillar": "sport_events",
+  "event": "Qatar hosts FIFA U-17 World Cup, then Arab Cup in December",
+  "event_ar": "قطر تستضيف كأس العالم للناشئين تحت 17 عامًا ثم كأس العرب في ديسمبر"
+ },
+ {
+  "month": "2025-12",
+  "date": "2025-12-21",
+  "iso3": "MAR",
+  "country": "Morocco",
+  "pillar": "sport_events",
+  "event": "Morocco hosts Africa Cup of Nations (to 18 Jan 2026)",
+  "event_ar": "المغرب يستضيف كأس الأمم الأفريقية (حتى 18 يناير 2026)"
+ }
+]
