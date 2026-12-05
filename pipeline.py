@@ -30,17 +30,37 @@ COUNTRIES = {
 UA = {"User-Agent": "me-soft-power-observatory/0.1 (contact: you@example.org)"}
 
 
-def get(url, as_json=True, retries=3):
+def get(url, as_json=True, retries=4):
+    last = None
     for i in range(retries):
         try:
             req = urllib.request.Request(url, headers=UA)
-            with urllib.request.urlopen(req, timeout=60) as r:
-                body = r.read().decode("utf-8")
-            return json.loads(body) if as_json else body
+            with urllib.request.urlopen(req, timeout=90) as r:
+                body = r.read().decode("utf-8", errors="replace")
+            if not as_json:
+                return body
+            try:
+                return json.loads(body)
+            except json.JSONDecodeError:
+                # GDELT answers rate limits with plain text, not JSON
+                raise RuntimeError("not JSON: " + body[:160].replace("\n", " "))
         except Exception as e:  # rate limits and timeouts are common on GDELT
-            if i == retries - 1:
-                raise
-            time.sleep(5 * (i + 1))
+            last = e
+            time.sleep(10 * (i + 1))
+    raise RuntimeError(f"{url[:90]}... failed after {retries} tries: {last}")
+
+
+def warn(msg):
+    # Shows as a yellow annotation on the GitHub Actions run page
+    print(f"::warning::{msg}", flush=True)
+
+
+def safe(label, fn, *args):
+    try:
+        return fn(*args)
+    except Exception as e:
+        warn(f"{label} skipped: {e}")
+        return None
 
 
 def months(start, end):
@@ -78,7 +98,7 @@ def gdelt(iso3, start, end):
             by_month.setdefault(mo, []).append(float(pt["value"]))
         for mo, vals in by_month.items():
             out[(mo, pillar)] = sum(vals) / len(vals)
-        time.sleep(6)  # GDELT asks for about one request every 5 seconds
+        time.sleep(12)  # GDELT asks for at most one request every 5 seconds
     return out
 
 
@@ -92,7 +112,12 @@ def wikipedia(iso3, start, end):
         url = ("https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/"
                f"{lang}.wikipedia/all-access/user/{urllib.parse.quote(title)}/monthly/"
                f"{s.strftime('%Y%m%d')}00/{e.strftime('%Y%m%d')}00")
-        for it in get(url).get("items", []):
+        try:
+            items = get(url, retries=2).get("items", [])
+        except Exception as err:
+            warn(f"Wikipedia {lang}:{title} skipped: {err}")
+            continue
+        for it in items:
             mo = f"{it['timestamp'][:4]}-{it['timestamp'][4:6]}"
             total[mo] = total.get(mo, 0) + it["views"]
     return {(mo, "digital_attention"): v for mo, v in total.items()}
@@ -153,11 +178,13 @@ def main():
     rows = []
     for iso3, (name, *_rest) in COUNTRIES.items():
         vals = {}
-        vals.update(gdelt(iso3, a.start, a.end))
-        vals.update(wikipedia(iso3, a.start, a.end))
+        vals.update(safe(f"GDELT {name}", gdelt, iso3, a.start, a.end) or {})
+        vals.update(safe(f"Wikipedia {name}", wikipedia, iso3, a.start, a.end) or {})
         for mo in months(a.start, a.end):
-            vals[(mo, "science")] = openalex(iso3, mo)
-            aid = iati(iso3, mo)
+            sci = safe(f"OpenAlex {name} {mo}", openalex, iso3, mo)
+            if sci is not None:
+                vals[(mo, "science")] = sci
+            aid = safe(f"IATI {name} {mo}", iati, iso3, mo)
             if aid is not None:
                 vals[(mo, "aid")] = aid
         for (mo, ciso, pillar), v in manual.items():
@@ -167,6 +194,14 @@ def main():
             if a.start <= mo <= a.end:
                 rows.append({"month": mo, "iso3": iso3, "country": name, "pillar": pillar, "value": round(float(v), 4)})
         print(f"{name}: {len(vals)} values")
+
+    if not rows:
+        print("::error::No data was fetched from any source; keeping the existing data file.")
+        raise SystemExit(1)
+    by_pillar = {}
+    for r in rows:
+        by_pillar[r["pillar"]] = by_pillar.get(r["pillar"], 0) + 1
+    print("Rows per pillar:", by_pillar)
 
     code = pathlib.Path(__file__).read_text(encoding="utf-8")
     meta = [{"label": "observatory_pipeline.py", "value": code, "type": "code", "lang": "python"},
