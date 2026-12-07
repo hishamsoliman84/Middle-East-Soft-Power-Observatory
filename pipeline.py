@@ -21,7 +21,7 @@ COUNTRIES = {
     "ARE": ("UAE", "AE", '("United Arab Emirates" OR UAE)', {"en": "United_Arab_Emirates", "ar": "الإمارات_العربية_المتحدة", "fr": "Émirats_arabes_unis"}),
     "SAU": ("Saudi Arabia", "SA", '"Saudi Arabia"', {"en": "Saudi_Arabia", "ar": "السعودية", "fr": "Arabie_saoudite"}),
     "QAT": ("Qatar", "QA", "Qatar", {"en": "Qatar", "ar": "قطر", "fr": "Qatar"}),
-    "TUR": ("Türkiye", "TR", "(Turkey OR Türkiye)", {"en": "Turkey", "ar": "تركيا", "fr": "Turquie"}),
+    "TUR": ("Türkiye", "TR", "(Turkey OR Turkiye)", {"en": "Turkey", "ar": "تركيا", "fr": "Turquie"}),
     "EGY": ("Egypt", "EG", "Egypt", {"en": "Egypt", "ar": "مصر", "fr": "Égypte"}),
     "ISR": ("Israel", "IL", "Israel", {"en": "Israel", "ar": "إسرائيل", "fr": "Israël"}),
     "IRN": ("Iran", "IR", "Iran", {"en": "Iran", "ar": "إيران", "fr": "Iran"}),
@@ -30,12 +30,12 @@ COUNTRIES = {
 UA = {"User-Agent": "me-soft-power-observatory/0.1 (contact: you@example.org)"}
 
 
-def get(url, as_json=True, retries=3):
+def get(url, as_json=True, retries=3, timeout=90):
     last = None
     for i in range(retries):
         try:
             req = urllib.request.Request(url, headers=UA)
-            with urllib.request.urlopen(req, timeout=90) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 body = r.read().decode("utf-8", errors="replace")
             if not as_json:
                 return body
@@ -90,7 +90,7 @@ def gdelt(iso3, start, end):
         q = urllib.parse.urlencode({
             "query": term, "mode": mode, "format": "json",
             "startdatetime": s.strftime("%Y%m%d000000"), "enddatetime": e.strftime("%Y%m%d000000")})
-        data = get(base + q)
+        data = get(base + q, retries=2, timeout=45)
         series = data.get("timeline", [{}])[0].get("data", [])
         by_month = {}
         for pt in series:  # daily points: {"date": "20250101T000000Z", "value": ...}
