@@ -98,7 +98,7 @@ def gdelt(iso3, start, end):
             by_month.setdefault(mo, []).append(float(pt["value"]))
         for mo, vals in by_month.items():
             out[(mo, pillar)] = sum(vals) / len(vals)
-        time.sleep(12)  # GDELT asks for at most one request every 5 seconds
+        time.sleep(25)  # GDELT limits shared servers hard; space requests well apart
     return out
 
 
@@ -186,10 +186,10 @@ def main():
     # any country that failed after a pause (up to two extra passes).
     media = {}
     todo = list(COUNTRIES)
-    for attempt in range(3):
+    for attempt in range(4):
         if attempt:
             print(f"GDELT retry pass {attempt} for: {', '.join(todo)}", flush=True)
-            time.sleep(90)
+            time.sleep(180)
         failed = []
         for iso3 in todo:
             try:
@@ -202,7 +202,7 @@ def main():
         if not todo:
             break
     for iso3 in todo:
-        warn(f"GDELT {COUNTRIES[iso3][0]} skipped after 3 passes")
+        warn(f"GDELT {COUNTRIES[iso3][0]} not fetched this run; previous values kept if available")
 
     rows = []
     for iso3, (name, *_rest) in COUNTRIES.items():
@@ -223,6 +223,23 @@ def main():
             if a.start <= mo <= a.end:
                 rows.append({"month": mo, "iso3": iso3, "country": name, "pillar": pillar, "value": round(float(v), 4)})
         print(f"{name}: {len(vals)} values")
+
+    # Keep earlier values for any country + pillar this run could not fetch
+    # (e.g. GDELT refusing requests), so one bad run never wipes good data.
+    prev_path = pathlib.Path(a.out)
+    if prev_path.exists():
+        try:
+            prev = json.loads(prev_path.read_text(encoding="utf-8"))
+            if not prev.get("sample"):
+                have = {(r["iso3"], r["pillar"]) for r in rows}
+                kept = [r for r in prev.get("rows", [])
+                        if (r["iso3"], r["pillar"]) not in have and a.start <= r["month"] <= a.end]
+                if kept:
+                    rows.extend(kept)
+                    print(f"Kept {len(kept)} earlier values for: "
+                          f"{sorted({(r['iso3'], r['pillar']) for r in kept})}")
+        except Exception as e:
+            warn(f"Could not read previous data file: {e}")
 
     if not rows:
         print("::error::No data was fetched from any source; keeping the existing data file.")
