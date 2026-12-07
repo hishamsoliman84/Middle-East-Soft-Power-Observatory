@@ -19,6 +19,21 @@ Each country's **official annual total** for the year is entered in every month 
 
 Definitions differ (the UAE counts hotel guests, Morocco includes its diaspora). Treat the tourism pillar as indicative.
 
+## aid.csv
+
+Official development assistance (ODA) in **USD millions**, from the OECD's Development Co-operation Profiles. As with tourism, the annual figure is entered in every month of the year, and 2026 is blank until the OECD publishes 2026 figures (preliminary data each April, final data each December).
+
+| Country | 2024 | 2025 | Note |
+| --- | --- | --- | --- |
+| UAE | 1,700 | 3,400 | 2025 preliminary |
+| Saudi Arabia | 5,600 | 5,600 | **2025 repeats the 2024 figure**: Saudi Arabia was not in the OECD's preliminary 2025 release. Replace it when the figure is published. |
+| Qatar | 656.3 | 911.2 | 2024 and 2025 preliminary |
+| Türkiye | 7,400 | 7,500 | 2024 and 2025 preliminary |
+| Israel | 324.2 | 308.8 | 2024 and 2025 preliminary |
+| Egypt, Iran, Morocco | 0 | 0 | Mainly aid recipients; they don't report donor ODA to the OECD, so they are entered as 0 |
+
+Source: OECD Development Co-operation Profiles (oecd.org), each country's page. The aid pillar no longer uses IATI, so no API key is needed.
+
 ## sport_events.csv
 
 Points per country per month for major international events hosted. A month with no event is 0. That is a real zero, not missing data.
