@@ -106,7 +106,8 @@ def gdelt(iso3, start, end):
 def wikipedia(iso3, start, end):
     _, _, _, titles = COUNTRIES[iso3]
     s, _ = month_bounds(start)
-    e, _ = month_bounds(end)
+    _, after = month_bounds(end)
+    e = date.fromordinal(after.toordinal() - 1)  # last day of the end month, so it counts in full
     total = {}
     for lang, title in titles.items():
         url = ("https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/"
