@@ -9,8 +9,8 @@ Run monthly (cron, GitHub Actions, or a scheduled task), for example:
     python pipeline.py --start 2024-01 --end 2026-10
 
 Free sources wired in:   GDELT (media volume + tone), Wikimedia (digital attention),
-                         OpenAlex (science), IATI Datastore (aid; needs a free API key).
-Manual / CSV inputs:     tourism arrivals and sport events (data/tourism.csv, data/sport_events.csv),
+                         OpenAlex (science), (aid now comes from data/aid.csv: OECD annual ODA figures).
+Manual / CSV inputs:     tourism, sport events and aid (data/tourism.csv, data/sport_events.csv, data/aid.csv),
                          because national statistics releases have no common API.
 """
 import argparse, csv, json, os, pathlib, time, urllib.parse, urllib.request
@@ -181,7 +181,8 @@ def main():
     ap.add_argument("--out", default="data/indicators.json")
     a = ap.parse_args()
 
-    manual = {**read_csv("data/tourism.csv", "tourism"), **read_csv("data/sport_events.csv", "sport_events")}
+    manual = {**read_csv("data/tourism.csv", "tourism"), **read_csv("data/sport_events.csv", "sport_events"),
+              **read_csv("data/aid.csv", "aid")}
 
     # GDELT rate-limits shared GitHub servers, so fetch it first, then retry
     # any country that failed after a pause (up to two extra passes).
@@ -214,9 +215,6 @@ def main():
             sci = safe(f"OpenAlex {name} {mo}", openalex, iso3, mo)
             if sci is not None:
                 vals[(mo, "science")] = sci
-            aid = safe(f"IATI {name} {mo}", iati, iso3, mo)
-            if aid is not None:
-                vals[(mo, "aid")] = aid
         for (mo, ciso, pillar), v in manual.items():
             if ciso == iso3:
                 vals[(mo, pillar)] = v
