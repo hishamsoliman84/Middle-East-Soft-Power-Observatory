@@ -26,7 +26,18 @@ COUNTRIES = {
     "ISR": ("Israel", "IL", "Israel", {"en": "Israel", "ar": "إسرائيل", "fr": "Israël"}),
     "IRN": ("Iran", "IR", "Iran", {"en": "Iran", "ar": "إيران", "fr": "Iran"}),
     "MAR": ("Morocco", "MA", "Morocco", {"en": "Morocco", "ar": "المغرب", "fr": "Maroc"}),
+    "OMN": ("Oman", "OM", "Oman", {"en": "Oman", "ar": "سلطنة_عمان", "fr": "Oman"}),
+    "KWT": ("Kuwait", "KW", "Kuwait", {"en": "Kuwait", "ar": "الكويت", "fr": "Koweït"}),
+    "BHR": ("Bahrain", "BH", "Bahrain", {"en": "Bahrain", "ar": "البحرين", "fr": "Bahreïn"}),
 }
+
+# Crisis-diplomacy coverage: news about the country together with mediation,
+# ceasefire, negotiation, evacuation or humanitarian-corridor terms.
+# Stored as its own pillar ("crisis_diplomacy"); not part of the default composite.
+DIPLO_TERM = {"ARE": '"United Arab Emirates"', "SAU": '"Saudi Arabia"', "QAT": "Qatar", "TUR": "Turkey",
+              "EGY": "Egypt", "ISR": "Israel", "IRN": "Iran", "MAR": "Morocco", "OMN": "Oman",
+              "KWT": "Kuwait", "BHR": "Bahrain"}
+DIPLO_THEMES = '(mediation OR mediator OR ceasefire OR negotiations OR "peace talks" OR evacuation OR "humanitarian corridor")'
 UA = {"User-Agent": "me-soft-power-observatory/0.1 (contact: you@example.org)"}
 
 
@@ -79,6 +90,19 @@ def month_bounds(mo):
     return date(y, m, 1), date(ny, nm, 1)
 
 
+def _gdelt_series(base, qterm, mode, pillar, s, e):
+    q = urllib.parse.urlencode({
+        "query": qterm, "mode": mode, "format": "json",
+        "startdatetime": s.strftime("%Y%m%d000000"), "enddatetime": e.strftime("%Y%m%d000000")})
+    data = get(base + q, retries=2, timeout=45)
+    series = data.get("timeline", [{}])[0].get("data", [])
+    by_month = {}
+    for pt in series:
+        mo = f"{pt['date'][:4]}-{pt['date'][4:6]}"
+        by_month.setdefault(mo, []).append(float(pt["value"]))
+    return {(mo, pillar): sum(v) / len(v) for mo, v in by_month.items()}
+
+
 # ---------- GDELT: media volume (share of all articles) and average tone ----------
 def gdelt(iso3, start, end):
     _, _, term, _ = COUNTRIES[iso3]
@@ -86,9 +110,19 @@ def gdelt(iso3, start, end):
     s, _ = month_bounds(start)
     _, e = month_bounds(end)
     base = "https://api.gdeltproject.org/api/v2/doc/doc?"
-    for mode, pillar in (("timelinevol", "media_volume"), ("timelinetone", "media_tone")):
+    queries = [(term, "timelinevol", "media_volume", True), (term, "timelinetone", "media_tone", True),
+               (f"{DIPLO_TERM[iso3]} {DIPLO_THEMES}", "timelinevol", "crisis_diplomacy", False)]
+    for qterm, mode, pillar, required in queries:
+        if not required:
+            # optional extra query: a failure here must not lose the country's media data
+            try:
+                out.update(_gdelt_series(base, qterm, mode, pillar, s, e))
+            except Exception as err:
+                warn(f"GDELT {iso3} crisis-diplomacy query skipped: {err}")
+            time.sleep(25)
+            continue
         q = urllib.parse.urlencode({
-            "query": term, "mode": mode, "format": "json",
+            "query": qterm, "mode": mode, "format": "json",
             "startdatetime": s.strftime("%Y%m%d000000"), "enddatetime": e.strftime("%Y%m%d000000")})
         data = get(base + q, retries=2, timeout=45)
         series = data.get("timeline", [{}])[0].get("data", [])

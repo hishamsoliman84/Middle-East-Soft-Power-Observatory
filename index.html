@@ -8,7 +8,7 @@
 :root {
   --bg: #fbfaf7; --panel: #ffffff; --fg: #1d1d1b; --muted: #6b6a64; --line: #e4e1d8; --grid: #eeebe3;
   --accent: #1f6f8b; --ok: #2e7d4f; --bad: #b3412e; --warn: #c08a1e;
-  --c1:#1f6f8b; --c2:#d1603d; --c3:#5b8c3a; --c4:#8e5aa8; --c5:#c9a227; --c6:#3c4f76; --c7:#c2577f; --c8:#5aa5a0;
+  --c1:#1f6f8b; --c2:#d1603d; --c3:#5b8c3a; --c4:#8e5aa8; --c5:#c9a227; --c6:#3c4f76; --c7:#c2577f; --c8:#5aa5a0; --c9:#8a6a4f; --c10:#4d8fd6; --c11:#a3a33a;
   --radius: 10px; --serif: Georgia, "Times New Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", "Helvetica Neue", Arial, sans-serif;
 }
@@ -112,7 +112,7 @@ footer { font-size: 12px; color: var(--muted); }
 
   <section class="panel">
     <h2 data-i18n="heatH">Strengths and weaknesses</h2>
-    <p class="sub" data-i18n="heatSub">Standard deviations above (green) or below (red) the eight-country average, for the month shown.</p>
+    <p class="sub" data-i18n="heatSub">Standard deviations above (green) or below (red) the regional average, for the month shown.</p>
     <div class="chart" id="heat"></div>
   </section>
 
@@ -149,7 +149,7 @@ footer { font-size: 12px; color: var(--muted); }
 'use strict';
 const PILLARS = ['media_volume', 'media_tone', 'digital_attention', 'tourism', 'sport_events', 'aid', 'science'];
 const DEFAULT_W = {media_volume: 15, media_tone: 15, digital_attention: 15, tourism: 15, sport_events: 10, aid: 15, science: 15};
-const COLORS = ['--c1', '--c2', '--c3', '--c4', '--c5', '--c6', '--c7', '--c8'].map((v) => `var(${v})`);
+const COLORS = ['--c1', '--c2', '--c3', '--c4', '--c5', '--c6', '--c7', '--c8', '--c9', '--c10', '--c11'].map((v) => `var(${v})`);
 
 const T = {
   en: {
@@ -159,20 +159,20 @@ const T = {
     scoreNote: 'Composite score (regional mean = 50)', chgNote: 'Change in score',
     trendH: 'Composite score by month', trendSub: 'Numbered lines mark events in the log. Tap a country to highlight it; hover for values.',
     weightsH: 'Pillar weights', weightsSub: 'Change how much each pillar counts. Every score and ranking updates.', reset: 'Reset weights',
-    heatH: 'Strengths and weaknesses', heatSub: 'Standard deviations above (green) or below (red) the eight-country average, for the month shown.',
+    heatH: 'Strengths and weaknesses', heatSub: 'Standard deviations above (green) or below (red) the regional average, for the month shown.',
     profileH: 'Country profile', profileSub: 'Each pillar over time, relative to the regional average (0). The dashed line marks the month shown.',
     rankH: 'Ranking', country: 'Country', score: 'Score', chg3: '3-month change', eventsH: 'Events log', date: 'Date', event: 'Event',
     methodH: 'Method and sources',
     lede: (m, l, s, r, c) => `In ${m}, ${l} leads at ${s}, while ${r} gained the most over three months (${c} points).`,
-    footer: (g) => `Data updated ${g}. Scores measure presence relative to the eight countries, not approval.`,
+    footer: (g) => `Data updated ${g}. Scores measure presence relative to the countries covered, not approval.`,
     pillars: {media_volume: 'Media volume', media_tone: 'Media tone', digital_attention: 'Digital attention', tourism: 'Tourism', sport_events: 'Sport & events', aid: 'Development aid', science: 'Science'},
-    countries: {ARE: 'UAE', SAU: 'Saudi Arabia', QAT: 'Qatar', TUR: 'Türkiye', EGY: 'Egypt', ISR: 'Israel', IRN: 'Iran', MAR: 'Morocco'},
+    countries: {ARE: 'UAE', SAU: 'Saudi Arabia', QAT: 'Qatar', TUR: 'Türkiye', EGY: 'Egypt', ISR: 'Israel', IRN: 'Iran', MAR: 'Morocco', OMN: 'Oman', KWT: 'Kuwait', BHR: 'Bahrain'},
     method: `<p>The observatory tracks the soft-presence side of the Elcano Global Presence Index between its annual editions, using sources that update daily or monthly.</p>
 <ul><li><b>Media volume</b>: GDELT, share of global news coverage.</li><li><b>Media tone</b>: GDELT average tone of that coverage.</li>
 <li><b>Digital attention</b>: Wikipedia pageviews in English, Arabic and French.</li><li><b>Tourism</b>: international arrivals from national statistics offices.</li>
 <li><b>Sport &amp; events</b>: hosted major events, weighted by tier.</li><li><b>Development aid</b>: IATI-reported disbursements.</li>
 <li><b>Science</b>: OpenAlex internationally co-authored publications.</li></ul>
-<p>Each month every pillar becomes a z-score across the eight countries. Scores are the weighted average, rescaled to mean 50 and standard deviation 10, so a country can fall because others rose. Once a year the default weights are re-fitted against the latest Elcano edition.</p>
+<p>Each month every pillar becomes a z-score across the countries covered. Scores are the weighted average, rescaled to mean 50 and standard deviation 10, so a country can fall because others rose. Once a year the default weights are re-fitted against the latest Elcano edition.</p>
 <p>Limits: attention is not attraction; English-language media dominate GDELT; recent tourism months may be provisional.</p>`,
   },
   ar: {
@@ -182,20 +182,20 @@ const T = {
     scoreNote: 'الدرجة المركبة (المتوسط الإقليمي = 50)', chgNote: 'التغير في الدرجة',
     trendH: 'الدرجة المركبة شهريًا', trendSub: 'الخطوط المرقمة تشير إلى أحداث السجل. اضغط على دولة لإبرازها.',
     weightsH: 'أوزان الركائز', weightsSub: 'غيّر وزن كل ركيزة، وستتحدث الدرجات والترتيب فورًا.', reset: 'إعادة الأوزان',
-    heatH: 'نقاط القوة والضعف', heatSub: 'الانحراف المعياري فوق (أخضر) أو تحت (أحمر) متوسط الدول الثماني للشهر المعروض.',
+    heatH: 'نقاط القوة والضعف', heatSub: 'الانحراف المعياري فوق (أخضر) أو تحت (أحمر) المتوسط الإقليمي للشهر المعروض.',
     profileH: 'ملف الدولة', profileSub: 'كل ركيزة عبر الزمن مقارنة بالمتوسط الإقليمي (0). الخط المتقطع يشير إلى الشهر المعروض.',
     rankH: 'الترتيب', country: 'الدولة', score: 'الدرجة', chg3: 'التغير خلال 3 أشهر', eventsH: 'سجل الأحداث', date: 'التاريخ', event: 'الحدث',
     methodH: 'المنهجية والمصادر',
     lede: (m, l, s, r, c) => `في ${m}، تتصدر ${l} بدرجة ${s}، بينما حققت ${r} أكبر صعود خلال ثلاثة أشهر (${c} نقطة).`,
-    footer: (g) => `آخر تحديث للبيانات: ${g}. تقيس الدرجات الحضور مقارنة بالدول الثماني، لا التأييد.`,
+    footer: (g) => `آخر تحديث للبيانات: ${g}. تقيس الدرجات الحضور مقارنة بالدول المشمولة، لا التأييد.`,
     pillars: {media_volume: 'حجم التغطية الإعلامية', media_tone: 'نبرة التغطية', digital_attention: 'الاهتمام الرقمي', tourism: 'السياحة', sport_events: 'الرياضة والفعاليات', aid: 'المساعدات التنموية', science: 'العلوم'},
-    countries: {ARE: 'الإمارات', SAU: 'السعودية', QAT: 'قطر', TUR: 'تركيا', EGY: 'مصر', ISR: 'إسرائيل', IRN: 'إيران', MAR: 'المغرب'},
+    countries: {ARE: 'الإمارات', SAU: 'السعودية', QAT: 'قطر', TUR: 'تركيا', EGY: 'مصر', ISR: 'إسرائيل', IRN: 'إيران', MAR: 'المغرب', OMN: 'عُمان', KWT: 'الكويت', BHR: 'البحرين'},
     method: `<p>يرصد المرصد جانب الحضور الناعم من مؤشر إلكانو للحضور العالمي بين إصداراته السنوية، باستخدام مصادر تتحدث يوميًا أو شهريًا.</p>
 <ul><li><b>حجم التغطية الإعلامية</b>: GDELT، حصة الدولة من التغطية الإخبارية العالمية.</li><li><b>نبرة التغطية</b>: متوسط نبرة تلك التغطية في GDELT.</li>
 <li><b>الاهتمام الرقمي</b>: مشاهدات صفحات ويكيبيديا بالإنجليزية والعربية والفرنسية.</li><li><b>السياحة</b>: الوافدون الدوليون من مكاتب الإحصاء الوطنية.</li>
 <li><b>الرياضة والفعاليات</b>: الأحداث الكبرى المستضافة مرجحة حسب مستواها.</li><li><b>المساعدات التنموية</b>: المدفوعات المسجلة في IATI.</li>
 <li><b>العلوم</b>: المنشورات المشتركة دوليًا في OpenAlex.</li></ul>
-<p>كل شهر تُحوَّل كل ركيزة إلى درجة معيارية بين الدول الثماني، ثم يُحسب متوسط مرجح يُعاد تدريجه ليكون متوسطه 50 وانحرافه المعياري 10. يُعاد ضبط الأوزان سنويًا مقابل أحدث إصدار من مؤشر إلكانو.</p>
+<p>كل شهر تُحوَّل كل ركيزة إلى درجة معيارية بين الدول المشمولة، ثم يُحسب متوسط مرجح يُعاد تدريجه ليكون متوسطه 50 وانحرافه المعياري 10. يُعاد ضبط الأوزان سنويًا مقابل أحدث إصدار من مؤشر إلكانو.</p>
 <p>حدود المؤشر: الاهتمام لا يعني الجاذبية، وتهيمن وسائل الإعلام الإنجليزية على GDELT، وقد تكون أرقام السياحة الأخيرة مؤقتة.</p>`,
   },
 };
