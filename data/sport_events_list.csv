@@ -1,61 +1,70 @@
 month,iso3,points,event
-2024-01,QAT,5,"AFC Asian Cup (12 Jan-10 Feb)"
-2024-01,SAU,2,"Dakar Rally"
+2024-01,QAT,5,AFC Asian Cup (12 Jan-10 Feb)
+2024-01,SAU,2,Dakar Rally
 2024-01,SAU,2,"Spanish & Italian Super Cups, Riyadh"
-2024-02,ARE,2,"Dubai Tennis Championships"
-2024-02,QAT,2,"Qatar Open tennis"
-2024-02,QAT,5,"AFC Asian Cup final stages"
+2024-02,ARE,2,Dubai Tennis Championships
+2024-02,OMN,2,Tour of Oman cycling
+2024-02,QAT,2,Qatar Open tennis
+2024-02,QAT,5,AFC Asian Cup final stages
 2024-02,QAT,5,"World Aquatics Championships, Doha"
-2024-03,QAT,2,"MotoGP Qatar Grand Prix"
-2024-03,SAU,5,"F1 Saudi Arabian Grand Prix"
+2024-03,BHR,5,F1 Bahrain Grand Prix
+2024-03,QAT,2,MotoGP Qatar Grand Prix
+2024-03,SAU,5,F1 Saudi Arabian Grand Prix
 2024-05,EGY,2,"World Squash Championships, Cairo"
 2024-05,SAU,2,"Fury v Usyk undisputed title fight, Riyadh"
 2024-07,SAU,2,"Esports World Cup, Riyadh"
 2024-08,SAU,2,"Esports World Cup, Riyadh"
-2024-10,ARE,2,"UFC 308 Abu Dhabi"
-2024-10,ARE,5,"ICC Women's T20 World Cup"
-2024-10,SAU,2,"Six Kings Slam tennis"
-2024-11,ARE,2,"DP World Tour Championship golf"
+2024-10,ARE,2,UFC 308 Abu Dhabi
+2024-10,ARE,5,ICC Women's T20 World Cup
+2024-10,SAU,2,Six Kings Slam tennis
+2024-11,ARE,2,DP World Tour Championship golf
+2024-11,BHR,2,WEC 8 Hours of Bahrain
 2024-11,SAU,2,"WTA Finals, Riyadh"
-2024-12,ARE,5,"F1 Abu Dhabi Grand Prix"
+2024-12,ARE,5,F1 Abu Dhabi Grand Prix
+2024-12,KWT,2,Arabian Gulf Cup (21 Dec-3 Jan)
 2024-12,QAT,2,"FIFA Intercontinental Cup final, Doha"
-2024-12,QAT,5,"F1 Qatar Grand Prix"
+2024-12,QAT,5,F1 Qatar Grand Prix
 2024-12,SAU,2,"Next Gen ATP Finals, Jeddah"
 2024-12,SAU,2,"Usyk v Fury II, Riyadh"
-2025-01,SAU,2,"Dakar Rally"
-2025-01,SAU,2,"Spanish & Italian Super Cups"
-2025-02,ARE,2,"Dubai Tennis Championships"
-2025-02,QAT,2,"Qatar Open tennis"
-2025-04,EGY,2,"U-20 Africa Cup of Nations (27 Apr-18 May)"
-2025-04,QAT,2,"MotoGP Qatar Grand Prix"
-2025-04,SAU,5,"F1 Saudi Arabian Grand Prix"
+2025-01,KWT,2,"Arabian Gulf Cup, final stages"
+2025-01,SAU,2,Dakar Rally
+2025-01,SAU,2,Spanish & Italian Super Cups
+2025-02,ARE,2,Dubai Tennis Championships
+2025-02,OMN,2,Tour of Oman cycling
+2025-02,QAT,2,Qatar Open tennis
+2025-04,BHR,5,F1 Bahrain Grand Prix
+2025-04,EGY,2,U-20 Africa Cup of Nations (27 Apr-18 May)
+2025-04,QAT,2,MotoGP Qatar Grand Prix
+2025-04,SAU,5,F1 Saudi Arabian Grand Prix
 2025-05,EGY,2,"U-20 Africa Cup of Nations, final stages"
 2025-05,QAT,5,"World Table Tennis Championships, Doha"
-2025-07,MAR,5,"Women's Africa Cup of Nations"
+2025-07,MAR,5,Women's Africa Cup of Nations
 2025-07,SAU,2,"Esports World Cup, Riyadh"
 2025-08,SAU,2,"Esports World Cup, Riyadh"
-2025-09,ARE,5,"Asia Cup cricket"
-2025-10,ARE,2,"UFC 321 Abu Dhabi"
-2025-10,MAR,5,"FIFA U-17 Women's World Cup (17 Oct-8 Nov)"
-2025-10,SAU,2,"Six Kings Slam tennis"
-2025-11,ARE,2,"DP World Tour Championship golf"
+2025-09,ARE,5,Asia Cup cricket
+2025-10,ARE,2,UFC 321 Abu Dhabi
+2025-10,BHR,5,Asian Youth Games (22-31 Oct)
+2025-10,MAR,5,FIFA U-17 Women's World Cup (17 Oct-8 Nov)
+2025-10,SAU,2,Six Kings Slam tennis
+2025-11,ARE,2,DP World Tour Championship golf
+2025-11,BHR,2,WEC 8 Hours of Bahrain
 2025-11,MAR,5,"FIFA U-17 Women's World Cup, final stages"
-2025-11,QAT,5,"F1 Qatar Grand Prix"
-2025-11,QAT,5,"FIFA U-17 World Cup (3-27 Nov)"
+2025-11,QAT,5,F1 Qatar Grand Prix
+2025-11,QAT,5,FIFA U-17 World Cup (3-27 Nov)
 2025-11,SAU,2,"WTA Finals, Riyadh"
 2025-11,SAU,5,"Islamic Solidarity Games, Riyadh (7-21 Nov)"
-2025-12,ARE,5,"F1 Abu Dhabi Grand Prix"
-2025-12,MAR,5,"Africa Cup of Nations (21 Dec-18 Jan)"
+2025-12,ARE,5,F1 Abu Dhabi Grand Prix
+2025-12,MAR,5,Africa Cup of Nations (21 Dec-18 Jan)
 2025-12,QAT,2,"FIFA Intercontinental Cup final, Doha"
-2025-12,QAT,5,"FIFA Arab Cup (1-18 Dec)"
+2025-12,QAT,5,FIFA Arab Cup (1-18 Dec)
 2026-01,MAR,5,"Africa Cup of Nations, final stages"
-2026-01,SAU,2,"Dakar Rally"
-2026-01,SAU,2,"Spanish Super Cup"
-2026-02,ARE,2,"Dubai Tennis Championships"
-2026-02,QAT,2,"Qatar Open tennis"
+2026-01,SAU,2,Dakar Rally
+2026-01,SAU,2,Spanish Super Cup
+2026-02,ARE,2,Dubai Tennis Championships
+2026-02,QAT,2,Qatar Open tennis
 2026-05,TUR,2,"UEFA Europa League final, Istanbul"
-2026-10,MAR,5,"FIFA U-17 Women's World Cup (17 Oct-7 Nov)"
+2026-10,MAR,5,FIFA U-17 Women's World Cup (17 Oct-7 Nov)
 2026-11,MAR,5,"FIFA U-17 Women's World Cup, final stages"
-2026-11,QAT,2,"MotoGP Qatar Grand Prix (moved from April)"
-2026-11,QAT,5,"F1 Qatar Grand Prix"
-2026-11,QAT,5,"FIFA U-17 World Cup (from 19 Nov)"
+2026-11,QAT,2,MotoGP Qatar Grand Prix (moved from April)
+2026-11,QAT,5,F1 Qatar Grand Prix
+2026-11,QAT,5,FIFA U-17 World Cup (from 19 Nov)

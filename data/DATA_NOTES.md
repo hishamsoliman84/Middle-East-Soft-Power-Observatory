@@ -1,6 +1,6 @@
 # Notes on hand-entered data
 
-Compiled 5 December 2026. Check and update these figures as new official releases come out.
+Compiled 5 December 2026; Oman, Kuwait and Bahrain added 8 December 2026. Check and update these figures as new official releases come out.
 
 ## tourism.csv
 
@@ -16,6 +16,9 @@ Each country's **official annual total** for the year is entered in every month 
 | Israel | 0.962M | 1.318M | Tourist entries | Central Bureau of Statistics / Ministry of Tourism |
 | Iran | 7.4M | — | Foreign arrivals in Iranian year 1403 (Mar 2024–Mar 2025); no reliable 2025 total | Ministry of Cultural Heritage, Tourism and Handicrafts |
 | Morocco | 17.4M | 19.8M | Arrivals including Moroccans living abroad (about half the total) | Ministry of Tourism |
+| Oman | 3.89M | 4.0M | Total visitors | National Centre for Statistics and Information (NCSI) |
+| Bahrain | 14.9M | 15.2M | Total visitors, more than half of them day visitors (mostly via the Saudi causeway) | Bahrain Tourism and Exhibitions Authority / national portal |
+| Kuwait | — | — | No reliable recent total published; left blank | — |
 
 Definitions differ (the UAE counts hotel guests, Morocco includes its diaspora). Treat the tourism pillar as indicative.
 
@@ -30,9 +33,14 @@ Official development assistance (ODA) in **USD millions**, from the OECD's Devel
 | Qatar | 656.3 | 911.2 | 2024 and 2025 preliminary |
 | Türkiye | 7,400 | 7,500 | 2024 and 2025 preliminary |
 | Israel | 324.2 | 308.8 | 2024 and 2025 preliminary |
-| Egypt, Iran, Morocco | 0 | 0 | Mainly aid recipients; they don't report donor ODA to the OECD, so they are entered as 0 |
+| Kuwait | 1,000 | 217.6 | 2024 and 2025 preliminary |
+| Egypt, Iran, Morocco, Oman, Bahrain | 0 | 0 | They don't report donor ODA to the OECD, so they are entered as 0 (Oman and Bahrain do give some aid, but no comparable figure is published) |
 
 Source: OECD Development Co-operation Profiles (oecd.org), each country's page. The aid pillar no longer uses IATI, so no API key is needed.
+
+## crisis_diplomacy (automatic, not in the default composite)
+
+Monthly GDELT news volume for each country together with any of: mediation, mediator, ceasefire, negotiations, "peace talks", evacuation, "humanitarian corridor". It is stored as its own pillar for research use (the crisis-diplomatic presence sub-indicator proposed in the manuscript) and does not affect the website's scores. Belligerents (Israel, Iran) score high because ceasefire talks are about them, so compare mediators with each other, or use the share of a country's total coverage (crisis_diplomacy ÷ media_volume).
 
 ## sport_events.csv
 
@@ -41,4 +49,4 @@ Points per country per month for major international events hosted. A month with
 - **5:** continental championships, FIFA youth World Cups, Formula 1 Grands Prix, world championships in major sports, multi-sport games
 - **2:** other international events (tennis, golf, boxing, MotoGP, esports, club finals)
 
-`sport_events_list.csv` lists every event behind the points. Events cancelled or moved in 2026 because of the regional war are **not** counted: the F1 Saudi Grand Prix, the Esports World Cup (moved to Paris), the WTA Finals (moved to Indian Wells) and the Finalissima in Qatar. The Qatar MotoGP is counted in November 2026, when it was actually held.
+`sport_events_list.csv` lists every event behind the points. Events cancelled or moved in 2026 because of the regional war are **not** counted: the F1 Saudi Grand Prix, the Esports World Cup (moved to Paris), the WTA Finals (moved to Indian Wells) the Finalissima in Qatar, the F1 Bahrain Grand Prix and the WEC 8 Hours of Bahrain (replaced by Monza). The Qatar MotoGP is counted in November 2026, when it was actually held.
