@@ -104,7 +104,7 @@ def _gdelt_series(base, qterm, mode, pillar, s, e):
 
 
 # ---------- GDELT: media volume (share of all articles) and average tone ----------
-def gdelt(iso3, start, end):
+def gdelt(iso3, start, end, need=("media_volume", "media_tone", "crisis_diplomacy")):
     _, _, term, _ = COUNTRIES[iso3]
     out = {}
     s, _ = month_bounds(start)
@@ -112,6 +112,7 @@ def gdelt(iso3, start, end):
     base = "https://api.gdeltproject.org/api/v2/doc/doc?"
     queries = [(term, "timelinevol", "media_volume", True), (term, "timelinetone", "media_tone", True),
                (f"{DIPLO_TERM[iso3]} {DIPLO_THEMES}", "timelinevol", "crisis_diplomacy", False)]
+    queries = [q for q in queries if q[2] in need]
     for qterm, mode, pillar, required in queries:
         if not required:
             # optional extra query: a failure here must not lose the country's media data
@@ -220,8 +221,24 @@ def main():
 
     # GDELT rate-limits shared GitHub servers, so fetch it first, then retry
     # any country that failed after a pause (up to two extra passes).
+    # GDELT refuses many requests from shared servers, so skip any country + pillar whose
+    # series already runs to the end month in the existing data file; fetch only the rest.
+    have_until = {}
+    try:
+        prev0 = json.loads(pathlib.Path(a.out).read_text(encoding="utf-8"))
+        if not prev0.get("sample"):
+            for r0 in prev0.get("rows", []):
+                k = (r0["iso3"], r0["pillar"])
+                have_until[k] = max(have_until.get(k, ""), r0["month"])
+    except Exception:
+        pass
+    gd_pillars = ("media_volume", "media_tone", "crisis_diplomacy")
+    need = {iso3: tuple(p for p in gd_pillars if have_until.get((iso3, p), "") < a.end) for iso3 in COUNTRIES}
+    up_to_date = [i for i in COUNTRIES if not need[i]]
+    if up_to_date:
+        print(f"GDELT already up to date for: {', '.join(up_to_date)}", flush=True)
     media = {}
-    todo = list(COUNTRIES)
+    todo = [i for i in COUNTRIES if need[i]]
     for attempt in range(4):
         if attempt:
             print(f"GDELT retry pass {attempt} for: {', '.join(todo)}", flush=True)
@@ -229,7 +246,12 @@ def main():
         failed = []
         for iso3 in todo:
             try:
-                media[iso3] = gdelt(iso3, a.start, a.end)
+                got = gdelt(iso3, a.start, a.end, need[iso3])
+                media.setdefault(iso3, {}).update(got)
+                missing = [p for p in need[iso3] if not any(k[1] == p for k in got)]
+                if missing:
+                    need[iso3] = tuple(missing)
+                    raise RuntimeError(f"still missing {missing}")
             except Exception as e:
                 print(f"GDELT {iso3} attempt {attempt + 1} failed: {e}", flush=True)
                 failed.append(iso3)
