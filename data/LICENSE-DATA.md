@@ -4,6 +4,6 @@ The data in this folder (the compiled indicators, the hand-entered tourism, aid 
 
 You may share and adapt the data for any purpose, including commercially, provided you give appropriate credit, link to the licence, and indicate if changes were made.
 
-**Credit line:** Soliman, H. (2026). *Middle East Soft Power Observatory* [Data set]. https://github.com/hishamsoliman84/Middle-East-Soft-Power-Observatory
+**Credit line:** Soliman, H. (2026). *Middle East Soft Power Observatory* (Version 1.0.0) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25177194
 
 The underlying sources keep their own terms: GDELT, Wikimedia pageview statistics, OpenAlex, the OECD and national statistics offices. See `DATA_NOTES.md` for the source of each hand-entered figure.
