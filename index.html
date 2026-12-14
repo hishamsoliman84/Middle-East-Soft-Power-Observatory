@@ -65,6 +65,9 @@ td { border-bottom: 1px solid var(--line); padding: 6px 8px; vertical-align: top
 details summary { cursor: pointer; font-weight: 600; }
 details li { margin-bottom: 4px; }
 footer { font-size: 12px; color: var(--muted); }
+.credits { font-size: 12.5px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 16px; }
+.credits p { margin: 0; max-width: 95ch; }
+.credits b { color: var(--fg); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -80,6 +83,8 @@ footer { font-size: 12px; color: var(--muted); }
     </div>
   </header>
   <p class="note" id="sample-note" hidden data-i18n="sampleNote">These scores use synthetic sample data until the monthly pipeline is connected. The events log is real.</p>
+
+  <p class="note" id="gap-note" data-i18n="gapNote">2026 scores use the five monthly indicators: 2026 tourism and aid totals are added in February and April 2027. Bahrain's news data are still being collected.</p>
 
   <section class="panel">
     <div class="month-row">
@@ -141,6 +146,11 @@ footer { font-size: 12px; color: var(--muted); }
     <div id="method-body"></div>
   </details>
 
+  <div class="credits">
+    <p><b data-i18n="citeH">How to cite:</b> <span data-i18n="citeText">Soliman, H. (2026). Middle East Soft Power Observatory [Data set and interactive]. https://github.com/hishamsoliman84/Middle-East-Soft-Power-Observatory</span></p>
+    <p><b data-i18n="aiH">Authorship and AI use:</b> <span data-i18n="aiText">Designed and led by Hisham Soliman, who chose the countries and indicators, developed the crisis-diplomacy indicator and research design, and verified the hand-entered data. Claude (Anthropic), an AI assistant, wrote the data pipeline, website and analysis code under his direction and compiled published figures for verification.</span></p>
+    <p><b data-i18n="licH">Licences:</b> <span data-i18n="licText">Code: MIT. Data: CC BY 4.0, free to reuse with attribution.</span></p>
+  </div>
   <footer id="footer"></footer>
 </div>
 
@@ -163,6 +173,10 @@ const T = {
     profileH: 'Country profile', profileSub: 'Each pillar over time, relative to the regional average (0). The dashed line marks the month shown.',
     rankH: 'Ranking', country: 'Country', score: 'Score', chg3: '3-month change', eventsH: 'Events log', date: 'Date', event: 'Event',
     methodH: 'Method and sources',
+    gapNote: "2026 scores use the five monthly indicators: 2026 tourism and aid totals are added in February and April 2027. Bahrain's news data are still being collected.",
+    citeH: 'How to cite:', citeText: 'Soliman, H. (2026). Middle East Soft Power Observatory [Data set and interactive]. https://github.com/hishamsoliman84/Middle-East-Soft-Power-Observatory',
+    aiH: 'Authorship and AI use:', aiText: 'Designed and led by Hisham Soliman, who chose the countries and indicators, developed the crisis-diplomacy indicator and research design, and verified the hand-entered data. Claude (Anthropic), an AI assistant, wrote the data pipeline, website and analysis code under his direction and compiled published figures for verification.',
+    licH: 'Licences:', licText: 'Code: MIT. Data: CC BY 4.0, free to reuse with attribution.',
     lede: (m, l, s, r, c) => `In ${m}, ${l} leads at ${s}, while ${r} gained the most over three months (${c} points).`,
     footer: (g) => `Data updated ${g}. Scores measure presence relative to the countries covered, not approval.`,
     pillars: {media_volume: 'Media volume', media_tone: 'Media tone', digital_attention: 'Digital attention', tourism: 'Tourism', sport_events: 'Sport & events', aid: 'Development aid', science: 'Science'},
@@ -186,6 +200,10 @@ const T = {
     profileH: 'ملف الدولة', profileSub: 'كل ركيزة عبر الزمن مقارنة بالمتوسط الإقليمي (0). الخط المتقطع يشير إلى الشهر المعروض.',
     rankH: 'الترتيب', country: 'الدولة', score: 'الدرجة', chg3: 'التغير خلال 3 أشهر', eventsH: 'سجل الأحداث', date: 'التاريخ', event: 'الحدث',
     methodH: 'المنهجية والمصادر',
+    gapNote: 'تعتمد درجات عام 2026 على المؤشرات الشهرية الخمسة، وتُضاف أرقام السياحة والمساعدات لعام 2026 في فبراير وأبريل 2027. ولا تزال بيانات التغطية الإعلامية للبحرين قيد الجمع.',
+    citeH: 'طريقة الاستشهاد:', citeText: 'Soliman, H. (2026). Middle East Soft Power Observatory [Data set and interactive]. https://github.com/hishamsoliman84/Middle-East-Soft-Power-Observatory',
+    aiH: 'التأليف واستخدام الذكاء الاصطناعي:', aiText: 'صمّم المرصد ويقوده هشام سليمان، الذي اختار الدول والمؤشرات، وطوّر مؤشر الدبلوماسية في الأزمات وتصميم البحث، وتحقق من البيانات المدخلة يدويًا. وقد كتب المساعد الذكي Claude (من Anthropic) شيفرة جمع البيانات والموقع والتحليل بتوجيه منه، وجمع الأرقام المنشورة للتحقق منها.',
+    licH: 'التراخيص:', licText: 'الشيفرة: MIT. البيانات: CC BY 4.0، ويمكن إعادة استخدامها مع ذكر المصدر.',
     lede: (m, l, s, r, c) => `في ${m}، تتصدر ${l} بدرجة ${s}، بينما حققت ${r} أكبر صعود خلال ثلاثة أشهر (${c} نقطة).`,
     footer: (g) => `آخر تحديث للبيانات: ${g}. تقيس الدرجات الحضور مقارنة بالدول المشمولة، لا التأييد.`,
     pillars: {media_volume: 'حجم التغطية الإعلامية', media_tone: 'نبرة التغطية', digital_attention: 'الاهتمام الرقمي', tourism: 'السياحة', sport_events: 'الرياضة والفعاليات', aid: 'المساعدات التنموية', science: 'العلوم'},
