@@ -24,6 +24,11 @@ keywords:
   - Gulf states
   - global presence
   - GDELT
+doi: "10.5281/zenodo.25177194"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25177194"
+    description: "Version 1.0.0 archived on Zenodo"
 license: CC-BY-4.0
 repository-code: "https://github.com/hishamsoliman84/Middle-East-Soft-Power-Observatory"
 url: "https://hishamsoliman84.github.io/Middle-East-Soft-Power-Observatory/"

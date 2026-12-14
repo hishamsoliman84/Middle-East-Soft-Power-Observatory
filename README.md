@@ -1,5 +1,7 @@
 # Middle East Soft Power Observatory
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25177194.svg)](https://doi.org/10.5281/zenodo.25177194)
+
 A monthly index of soft presence for 11 Middle East countries (the six GCC states plus Türkiye, Egypt, Israel, Iran and Morocco), with a public interactive website. It updates itself once a month and costs nothing to run.
 
 > **Status:** live on real data since December 2026, covering 11 countries from January 2024. 2026 tourism and aid totals are added in February and April 2027; Bahrain's news data are still being collected.
@@ -55,9 +57,9 @@ Each month, every pillar is turned into a z-score across the countries covered, 
 
 ## How to cite
 
-Soliman, H. (2026). *Middle East Soft Power Observatory* [Data set and interactive]. https://github.com/hishamsoliman84/Middle-East-Soft-Power-Observatory
+Soliman, H. (2026). *Middle East Soft Power Observatory* (Version 1.0.0) [Data set and interactive]. Zenodo. https://doi.org/10.5281/zenodo.25177194
 
-Each archived version also has a DOI on Zenodo; cite the version you used. GitHub's "Cite this repository" button (from `CITATION.cff`) gives the reference in APA and BibTeX.
+Later versions each get their own DOI on Zenodo; cite the version you used. Source code: https://github.com/hishamsoliman84/Middle-East-Soft-Power-Observatory GitHub's "Cite this repository" button (from `CITATION.cff`) gives the reference in APA and BibTeX.
 
 ## Authorship and AI use
 
