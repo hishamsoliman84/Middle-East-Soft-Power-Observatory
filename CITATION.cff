@@ -24,7 +24,11 @@ keywords:
   - Gulf states
   - global presence
   - GDELT
+doi: "10.5281/zenodo.25517649"
 identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25517649"
+    description: "Version 1.0.1 archived on Zenodo"
   - type: doi
     value: "10.5281/zenodo.25177194"
     description: "Earlier version (1.0.0) archived on Zenodo"
