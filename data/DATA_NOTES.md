@@ -4,7 +4,7 @@ Compiled 5 December 2026; Oman, Kuwait and Bahrain added 8 December 2026. Check 
 
 ## tourism.csv
 
-Each country's **official annual total** for the year is entered in every month of that year, because no source publishes comparable *monthly* national figures for all eight countries. Within any one month all countries use the same kind of figure, so the comparison between them stays fair. Months in 2026 are left blank (tourism counts as missing, not zero) until full-year 2026 totals are published.
+Each country's **official annual total** for the year is entered in every month of that year, because no source publishes comparable *monthly* national figures for all the countries covered. Within any one month all countries use the same kind of figure, so the comparison between them stays fair. Months in 2026 are left blank (tourism counts as missing, not zero) until full-year 2026 totals are published.
 
 | Country | 2024 | 2025 | What the figure counts | Source |
 | --- | --- | --- | --- | --- |
