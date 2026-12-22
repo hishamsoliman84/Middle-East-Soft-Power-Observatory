@@ -9,7 +9,7 @@ Run monthly (cron, GitHub Actions, or a scheduled task), for example:
     python pipeline.py --start 2024-01 --end 2026-10
 
 Free sources wired in:   GDELT (media volume + tone), Wikimedia (digital attention),
-                         OpenAlex (science), (aid now comes from data/aid.csv: OECD annual ODA figures).
+                         OpenAlex (science).
 Manual / CSV inputs:     tourism, sport events and aid (data/tourism.csv, data/sport_events.csv, data/aid.csv),
                          because national statistics releases have no common API.
 """
@@ -38,7 +38,7 @@ DIPLO_TERM = {"ARE": '"United Arab Emirates"', "SAU": '"Saudi Arabia"', "QAT": "
               "EGY": "Egypt", "ISR": "Israel", "IRN": "Iran", "MAR": "Morocco", "OMN": "Oman",
               "KWT": "Kuwait", "BHR": "Bahrain"}
 DIPLO_THEMES = '(mediation OR mediator OR ceasefire OR negotiations OR "peace talks" OR evacuation OR "humanitarian corridor")'
-UA = {"User-Agent": "me-soft-power-observatory/0.1 (contact: you@example.org)"}
+UA = {"User-Agent": "me-soft-power-observatory/0.1 (+https://github.com/hishamsoliman84/Middle-East-Soft-Power-Observatory)"}
 
 
 def get(url, as_json=True, retries=3, timeout=90):
@@ -151,8 +151,11 @@ def wikipedia(iso3, start, end):
         try:
             items = get(url, retries=2).get("items", [])
         except Exception as err:
-            warn(f"Wikipedia {lang}:{title} skipped: {err}")
-            continue
+            if "HTTP Error 404" in str(err):  # article has no views recorded in this edition
+                warn(f"Wikipedia {lang}:{title} skipped: {err}")
+                continue
+            # a partial sum would understate attention, so keep the previous series instead
+            raise RuntimeError(f"{lang}:{title} failed: {err}")
         for it in items:
             mo = f"{it['timestamp'][:4]}-{it['timestamp'][4:6]}"
             total[mo] = total.get(mo, 0) + it["views"]
@@ -165,31 +168,11 @@ def openalex(iso3, mo):
     s, e = month_bounds(mo)
     flt = (f"institutions.country_code:{iso2},countries_distinct_count:>1,"
            f"from_publication_date:{s},to_publication_date:{date.fromordinal(e.toordinal() - 1)}")
-    url = "https://api.openalex.org/works?" + urllib.parse.urlencode({"filter": flt, "per-page": 1, "mailto": "you@example.org"})
+    url = "https://api.openalex.org/works?" + urllib.parse.urlencode({"filter": flt, "per-page": 1})
     return get(url)["meta"]["count"]
 
 
-# ---------- IATI Datastore: disbursements reported by the country's agencies ----------
-def iati(iso3, mo):
-    key = os.environ.get("IATI_API_KEY")
-    if not key:
-        return None
-    _, iso2, _, _ = COUNTRIES[iso3]
-    s, e = month_bounds(mo)
-    # NOTE: reporting-org identifiers vary by publisher (e.g. "XM-DAC-..." codes). Replace the
-    # prefix match below with the exact org refs for each donor agency you track.
-    q = (f'reporting_org_ref:{iso2}* AND transaction_type:3 AND '
-         f'transaction_value_value_date:[{s}T00:00:00Z TO {e}T00:00:00Z}}')
-    url = "https://api.iatistandard.org/datastore/transaction/select?" + urllib.parse.urlencode(
-        {"q": q, "rows": 0, "stats": "true", "stats.field": "transaction_value_usd"})
-    req = urllib.request.Request(url, headers={**UA, "Ocp-Apim-Subscription-Key": key})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        data = json.loads(r.read())
-    stats = data.get("stats", {}).get("stats_fields", {}).get("transaction_value_usd") or {}
-    return stats.get("sum", 0.0)
-
-
-# ---------- Manual CSVs: tourism and sport ----------
+# ---------- Manual CSVs: tourism, sport and aid (OECD) ----------
 def read_csv(path, pillar):
     """CSV columns: month,iso3,value"""
     out = {}
@@ -279,16 +262,17 @@ def main():
                 rows.append({"month": mo, "iso3": iso3, "country": name, "pillar": pillar, "value": round(float(v), 4)})
         print(f"{name}: {len(vals)} values")
 
-    # Keep earlier values for any country + pillar this run could not fetch
+    # Keep earlier values for any country + pillar + month this run could not fetch
     # (e.g. GDELT refusing requests), so one bad run never wipes good data.
     prev_path = pathlib.Path(a.out)
     if prev_path.exists():
         try:
             prev = json.loads(prev_path.read_text(encoding="utf-8"))
             if not prev.get("sample"):
-                have = {(r["iso3"], r["pillar"]) for r in rows}
+                have = {(r["iso3"], r["pillar"], r["month"]) for r in rows}
                 kept = [r for r in prev.get("rows", [])
-                        if (r["iso3"], r["pillar"]) not in have and a.start <= r["month"] <= a.end]
+                        if (r["iso3"], r["pillar"], r["month"]) not in have
+                        and r["pillar"] not in ("tourism", "aid", "sport_events") and a.start <= r["month"] <= a.end]
                 if kept:
                     rows.extend(kept)
                     print(f"Kept {len(kept)} earlier values for: "

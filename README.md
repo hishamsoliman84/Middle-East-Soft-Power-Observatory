@@ -4,7 +4,7 @@
 
 A monthly index of soft presence for 11 Middle East countries (the six GCC states plus Türkiye, Egypt, Israel, Iran and Morocco), with a public interactive website. It updates itself once a month and costs nothing to run.
 
-> **Status:** live on real data since December 2026, covering 11 countries from January 2024. 2026 tourism and aid totals are added in February and April 2027; Bahrain's news data are still being collected.
+> **Status:** live on real data since December 2026, covering 11 countries from January 2024. 2026 tourism and aid totals are added in February and April 2027; Bahrain's news data are still missing, so its composite is partial.
 
 ## What's in this folder
 
@@ -40,7 +40,7 @@ If a run fails, GitHub emails the repository owner and the site keeps the last g
 
 - **February:** add the previous year's tourism totals to `data/tourism.csv` (same value in every month of that year).
 - **April:** add the OECD's preliminary aid figures for the previous year to `data/aid.csv`.
-- **Whenever Elcano publishes:** compare its soft-presence scores with the annual averages of each pillar here, and adjust `DEFAULT_W` in `index.html` so the monthly composite tracks Elcano as closely as it can. Record the new weights and date in the method section.
+- **Whenever Elcano publishes:** update the `EGPI` scores and the year in the benchmark section of `event_study.py`, rerun it, and update the correlation quoted here and in the website's method section.
 
 ## Run it on your own computer
 
@@ -53,7 +53,7 @@ Opening `index.html` by double-clicking won't load the data, because browsers bl
 
 ## Method in brief
 
-Each month, every pillar is turned into a z-score across the countries covered, combined with the weights (media volume 15%, media tone 15%, digital attention 15%, tourism 15%, sport and events 10%, aid 15%, science 15%), and rescaled to mean 50 and standard deviation 10. Scores are relative to the group, so a country can fall because others rose. Attention is not attraction: media tone partly corrects for negative coverage, but not fully.
+Each month, every pillar is turned into a z-score across the countries covered, combined with the weights (media volume 15%, media tone 15%, digital attention 15%, tourism 15%, sport and events 10%, aid 15%, science 15%), and scored as 50 + 10 × the weighted average z-score, using the pillars available that month. The average score is therefore about 50, and the standard deviation across countries has ranged from 4.6 to 6.5 (January 2024 to November 2026); it is not rescaled to 10. A score based on less than 75% of the pillar weight available that month is marked with an asterisk as partial. The default weights are set by the author's judgement and benchmarked against the Elcano Global Presence Index, not fitted to it: 2025 averages have a Spearman rank correlation of 0.90 with Elcano's 2025 overall scores (10 countries, Bahrain excluded; Elcano's score also includes economic and military presence). `event_study.py` reproduces this and tests Elcano's own expert-survey weights. Scores are relative to the group, so a country can fall because others rose. Attention is not attraction: media tone partly corrects for negative coverage, but not fully.
 
 ## How to cite
 

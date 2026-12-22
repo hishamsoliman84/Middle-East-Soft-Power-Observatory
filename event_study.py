@@ -132,6 +132,15 @@ pd.DataFrame(loo).to_csv(OUT / "table_did_leave_one_out.csv", index=False)
 variants = {"default": W, "equal": {p: 1 for p in W}}
 for p in W:
     variants[f"drop_{p}"] = {q: w for q, w in W.items() if q != p}
+# Elcano Global Presence Index expert-survey weights (Olivie & Gracia 2023, 2021 survey, % of total index)
+# for the variables that match a pillar. Information (4.0) is split equally between media volume and digital
+# attention. Elcano has no tone variable, so tone is either kept at 15% of the seven-pillar composite or left out.
+ELC = {"media_volume": 2.0, "digital_attention": 2.0, "tourism": 3.5, "sport_events": 2.5, "aid": 3.5, "science": 4.0}
+def elcano(tone):
+    w = {p: (100 - tone) * v / sum(ELC.values()) for p, v in ELC.items()}
+    return {**w, "media_tone": tone} if tone else w
+for name, t in (("elcano_tone15", 15), ("elcano_no_tone", 0)):
+    variants[name] = {p: w for p, w in elcano(t).items() if p in W}
 sens = []
 for name, wts in variants.items():
     cm = composite(wide, wts)
@@ -141,6 +150,20 @@ for name, wts in variants.items():
         sens.append({"weights": name, "country": NAMES[c], "change": v, "rank_of_change": int(ch.rank(ascending=False)[c])})
 sens = pd.DataFrame(sens)
 sens.pivot(index="country", columns="weights", values="change").round(2).to_csv(OUT / "table_weight_sensitivity.csv")
+
+# ---------- 3b. benchmark: 2025 annual averages vs Elcano Global Presence Index 2025 (overall score) ----------
+# Source: globalpresence.realinstitutoelcano.org, ranking for 2025. Overall presence (economic + military + soft).
+# Bahrain is left out because it has no news data.
+EGPI = {"TUR": 261, "ARE": 235, "SAU": 207, "ISR": 79.7, "IRN": 62.5, "EGY": 53.9, "QAT": 48.0, "MAR": 35.4,
+        "KWT": 33.5, "OMN": 24.4}
+W7 = {**W, "tourism": 15, "aid": 15}
+bench = []
+for name, wts in (("default", W7), ("elcano_tone15", elcano(15)), ("elcano_no_tone", elcano(0))):
+    c7 = composite(wide, wts)
+    y = c7[c7.month.str.startswith("2025")].groupby("iso3").score.mean()
+    rho, pv = stats.spearmanr([y[c] for c in EGPI], list(EGPI.values()))
+    bench.append({"weights": name, "n": len(EGPI), "spearman": rho, "p": pv})
+pd.DataFrame(bench).round(4).to_csv(OUT / "table_elcano_benchmark.csv", index=False)
 
 # ---------- 4. figures ----------
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.spines.top": False,
