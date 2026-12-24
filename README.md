@@ -30,7 +30,7 @@ A monthly index of soft presence for 11 Middle East countries (the six GCC state
 
 ## Every month (about 15 minutes)
 
-1. Before the 5th, add last month's points to `data/sport_events.csv` and the events to `data/sport_events_list.csv`: 5 for a continental championship, FIFA youth World Cup, Formula 1 race or multi-sport games; 2 for other international events (see `data/DATA_NOTES.md`). A month with no event is 0.
+1. Before the 5th, add last month's points to `data/sport_events.csv` and the events to `data/sport_events_list.csv`: 5 for a senior world or continental championship in an Olympic sport or cricket, a FIFA youth World Cup, a Formula 1 race or multi-sport games; 2 for other international events (see `data/DATA_NOTES.md`). A month with no listed event is 0. Check that recurring events already on the list are included again whenever they are held.
 2. Add any major events to `data/events.json`, with an Arabic line in `event_ar`.
 3. The job runs on the 5th. Check the Actions tab shows a green tick, then open the site.
 
@@ -53,7 +53,7 @@ Opening `index.html` by double-clicking won't load the data, because browsers bl
 
 ## Method in brief
 
-Each month, every pillar is turned into a z-score across the countries covered, combined with the weights (media volume 15%, media tone 15%, digital attention 15%, tourism 15%, sport and events 10%, aid 15%, science 15%), and scored as 50 + 10 × the weighted average z-score, using the pillars available that month. The average score is therefore about 50, and the standard deviation across countries has ranged from 4.6 to 6.5 (January 2024 to November 2026); it is not rescaled to 10. A score based on less than 75% of the pillar weight available that month is marked with an asterisk as partial. The default weights are set by the author's judgement and benchmarked against the Elcano Global Presence Index, not fitted to it: 2025 averages have a Spearman rank correlation of 0.90 with Elcano's 2025 overall scores (10 countries, Bahrain excluded; Elcano's score also includes economic and military presence). `event_study.py` reproduces this and tests Elcano's own expert-survey weights. Scores are relative to the group, so a country can fall because others rose. Attention is not attraction: media tone partly corrects for negative coverage, but not fully.
+Each month, every pillar is turned into a z-score across the countries covered, combined with the weights (media volume 15%, media tone 15%, digital attention 15%, tourism 15%, sport and events 10%, aid 15%, science 15%), and scored as 50 + 10 × the weighted average z-score, using the pillars available that month. The average score is therefore about 50, and the standard deviation across countries has ranged from 4.3 to 6.5 (January 2024 to November 2026); it is not rescaled to 10. A score based on less than 75% of the pillar weight available that month is marked with an asterisk as partial. The default weights are set by the author's judgement and benchmarked against the Elcano Global Presence Index, not fitted to it: 2025 averages have a Spearman rank correlation of 0.90 with Elcano's 2025 overall scores (10 countries, Bahrain excluded; Elcano's score also includes economic and military presence). `event_study.py` reproduces this and tests Elcano's own expert-survey weights. Scores are relative to the group, so a country can fall because others rose. Attention is not attraction: media tone partly corrects for negative coverage, but not fully.
 
 ## How to cite
 

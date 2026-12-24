@@ -34,7 +34,7 @@ COUNTRIES = {
 # Crisis-diplomacy coverage: news about the country together with mediation,
 # ceasefire, negotiation, evacuation or humanitarian-corridor terms.
 # Stored as its own pillar ("crisis_diplomacy"); not part of the default composite.
-DIPLO_TERM = {"ARE": '"United Arab Emirates"', "SAU": '"Saudi Arabia"', "QAT": "Qatar", "TUR": "Turkey",
+DIPLO_TERM = {"ARE": '("United Arab Emirates" OR UAE)', "SAU": '"Saudi Arabia"', "QAT": "Qatar", "TUR": "(Turkey OR Turkiye)",
               "EGY": "Egypt", "ISR": "Israel", "IRN": "Iran", "MAR": "Morocco", "OMN": "Oman",
               "KWT": "Kuwait", "BHR": "Bahrain"}
 DIPLO_THEMES = '(mediation OR mediator OR ceasefire OR negotiations OR "peace talks" OR evacuation OR "humanitarian corridor")'
