@@ -64,6 +64,17 @@ td { border-bottom: 1px solid var(--line); padding: 6px 8px; vertical-align: top
 .n { text-align: end; font-variant-numeric: tabular-nums; }
 details summary { cursor: pointer; font-weight: 600; }
 details li { margin-bottom: 4px; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.presets .btn { padding: 4px 9px; font-size: 12px; }
+.btn[aria-pressed=true] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+.chk input { accent-color: var(--accent); }
+.evb { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; white-space: nowrap; }
+.pick { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.pick label { font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.ph { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.ph .btn { flex: none; padding: 4px 9px; font-size: 12px; }
+.src { font-size: 11.5px; color: var(--muted); margin: 10px 0 0; }
 footer { font-size: 12px; color: var(--muted); }
 .credits { font-size: 12.5px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 16px; }
 .credits p { margin: 0; max-width: 95ch; }
@@ -79,7 +90,9 @@ footer { font-size: 12px; color: var(--muted); }
     </div>
     <div class="tools">
       <button class="btn" id="lang" type="button">العربية</button>
-      <button class="btn" id="dl" type="button" data-i18n="download">Download CSV</button>
+      <button class="btn" id="dlm" type="button" data-i18n="downloadM">CSV: month shown</button>
+      <button class="btn" id="dl" type="button" data-i18n="download">CSV: all months</button>
+      <button class="btn" id="share" type="button" data-i18n="share">Copy link to this view</button>
     </div>
   </header>
   <p class="note" id="sample-note" hidden data-i18n="sampleNote">These scores use synthetic sample data until the monthly pipeline is connected. The events log is real.</p>
@@ -102,41 +115,55 @@ footer { font-size: 12px; color: var(--muted); }
 
   <section class="layout">
     <div class="panel">
-      <h2 data-i18n="trendH">Composite score by month</h2>
+      <div class="ph"><h2 data-i18n="trendH">Composite score by month</h2><button class="btn" type="button" data-img="trend" data-i18n="saveImg">Save image</button></div>
       <p class="sub" data-i18n="trendSub">Numbered lines mark events in the log. Tap a country to highlight it; hover for values.</p>
+      <p style="margin:0 0 8px"><label class="chk"><input type="checkbox" id="smooth"><span data-i18n="smooth">3-month average</span></label></p>
       <div class="legend" id="legend"></div>
       <div class="chart" id="trend"></div>
+      <p class="src"></p>
     </div>
     <div class="panel">
       <h2 data-i18n="weightsH">Pillar weights</h2>
       <p class="sub" data-i18n="weightsSub">Change how much each pillar counts. Every score and ranking updates.</p>
+      <div class="presets" id="presets"></div>
       <div class="weights" id="weights"></div>
+      <p class="sub" id="eff-note" style="margin:10px 0 0"></p>
       <p><button class="btn" id="reset" type="button" data-i18n="reset">Reset weights</button></p>
     </div>
   </section>
 
   <section class="panel">
-    <h2 data-i18n="heatH">Strengths and weaknesses</h2>
+    <div class="ph"><h2 data-i18n="heatH">Strengths and weaknesses</h2><button class="btn" type="button" data-img="heat" data-i18n="saveImg">Save image</button></div>
     <p class="sub" data-i18n="heatSub">Standard deviations above (green) or below (red) the regional average, for the month shown.</p>
     <div class="chart" id="heat"></div>
+    <p class="src"></p>
   </section>
 
   <section class="panel">
-    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+    <div class="pick">
       <h2 data-i18n="profileH" style="margin:0">Country profile</h2>
       <select id="country" aria-label="Country"></select>
+      <label><span data-i18n="compare">Compare with</span> <select id="cmp1" aria-label="Compare 1"></select></label>
+      <select id="cmp2" aria-label="Compare 2"></select>
+      <button class="btn" type="button" data-img="profile" data-i18n="saveImg" style="padding:4px 9px;font-size:12px">Save image</button>
     </div>
     <p class="sub" data-i18n="profileSub">Each pillar over time, relative to the regional average (0). The dashed line marks the month shown.</p>
+    <div class="legend" id="cmp-key"></div>
     <div class="multiples" id="multiples"></div>
+    <p class="src"></p>
   </section>
 
   <section class="two">
     <div class="panel">
-      <h2 data-i18n="rankH">Ranking</h2>
+      <div class="ph"><h2 data-i18n="rankH">Ranking</h2><button class="btn" type="button" data-img="rank" data-i18n="saveImg">Save image</button></div>
       <table><thead><tr><th class="n">#</th><th data-i18n="country">Country</th><th class="n" data-i18n="score">Score</th><th class="n" data-i18n="chg3">3-month change</th></tr></thead><tbody id="rank"></tbody></table>
+      <p style="margin:10px 0 4px"><label class="chk"><input type="checkbox" id="hidep"><span data-i18n="hideP">Hide partial scores</span></label></p>
+      <p class="sub" id="rank-note" style="margin:0"></p>
+      <p class="src"></p>
     </div>
     <div class="panel">
       <h2 data-i18n="eventsH">Events log</h2>
+      <p class="sub" data-i18n="eventsSub">Tap a date to show that month and country.</p>
       <table><thead><tr><th>#</th><th data-i18n="date">Date</th><th data-i18n="country">Country</th><th data-i18n="event">Event</th></tr></thead><tbody id="events"></tbody></table>
     </div>
   </section>
@@ -163,11 +190,20 @@ const COLORS = ['--c1', '--c2', '--c3', '--c4', '--c5', '--c6', '--c7', '--c8', 
 
 const T = {
   en: {
-    title: 'Middle East Soft Power Observatory', download: 'Download CSV', asOf: 'Showing',
+    title: 'Middle East Soft Power Observatory', download: 'CSV: all months', downloadM: 'CSV: month shown', share: 'Copy link to this view', copied: 'Link copied', saveImg: 'Save image', source: 'Source', updated: 'data updated', custom: 'Custom weights',
+    imgTrend: 'The dashed line at 50 is the regional average. At the vertical line, the number of pillars with data changes, so part of any jump there comes from that change.',
+    imgHeat: 'Standard deviations above (green) or below (red) the regional average. Blank cells have no data.',
+    imgProfile: 'Each pillar relative to the regional average (0), in standard deviations.', imgPartial: '* Partial score: some of its data are missing.', asOf: 'Showing',
+    smooth: '3-month average', compare: 'Compare with', none: 'None', hideP: 'Hide partial scores', eventsSub: 'Tap a date to show that month and country.',
+    presets: {def: 'Default', eq: 'Equal weights', elc: 'Elcano survey weights', novol: 'Without media volume'},
+    nodata: 'no data', nPillars: (n) => `${n} pillars`,
+    effNote: (n) => `Percentages are the weights in use for the month shown. ${n} of the pillars have no data that month, so the others count for more.`,
+    likeNote: 'The number of pillars changed within these three months, so the change compares only the pillars available in both months.',
+    partNote: (c, v, k) => `* ${c} would score ${v} (rank ${k}) if its missing pillars were at the regional average.`,
     sampleNote: 'These scores use synthetic sample data until the monthly pipeline is connected. The events log is real.',
     leader: 'Leader this month', riser: 'Biggest riser, last 3 months', faller: 'Biggest faller, last 3 months',
-    scoreNote: 'Composite score (regional mean = 50)', chgNote: 'Change in score',
-    trendH: 'Composite score by month', trendSub: 'Numbered lines mark events in the log. Tap a country to highlight it; hover for values.',
+    scoreNote: 'Composite score (regional average is about 50)', chgNote: 'Change in score',
+    trendH: 'Composite score by month', trendSub: 'Numbered lines mark events in the log. Tap a country to highlight it; hover for values. The solid vertical line marks where the number of pillars with data changes, so part of any jump there comes from that change.',
     weightsH: 'Pillar weights', weightsSub: 'Change how much each pillar counts. Every score and ranking updates.', reset: 'Reset weights',
     heatH: 'Strengths and weaknesses', heatSub: 'Standard deviations above (green) or below (red) the regional average, for the month shown.',
     profileH: 'Country profile', profileSub: 'Each pillar over time, relative to the regional average (0). The dashed line marks the month shown.',
@@ -186,15 +222,26 @@ const T = {
 <li><b>Digital attention</b>: Wikipedia pageviews in English, Arabic and French.</li><li><b>Tourism</b>: international arrivals from national statistics offices.</li>
 <li><b>Sport &amp; events</b>: selected major events hosted, scored in two tiers.</li><li><b>Development aid</b>: official development assistance, annual totals from the OECD.</li>
 <li><b>Science</b>: OpenAlex internationally co-authored publications.</li></ul>
-<p>Each month every pillar becomes a z-score across the countries covered. A country's score is 50 plus 10 times the weighted average of its z-scores, using the pillars available that month. The regional average is therefore about 50, and scores have so far had a standard deviation of between 4.3 and 6.5 points. Scores are relative, so a country can fall because others rose. An asterisk marks a partial score, based on less than three quarters of the pillar weight available that month. The default weights are set by the author's judgement and benchmarked against the Elcano Global Presence Index, not fitted to it: the 2025 country rankings correlate at 0.90 with Elcano's 2025 overall ranking (10 countries, Bahrain excluded). Elcano's score also includes economic and military presence. The sliders show how other weights change the results.</p>
+<p>Each month every pillar becomes a z-score across the countries covered. A country's score is 50 plus 10 times the weighted average of its z-scores, using the pillars available that month. The regional average is therefore about 50, and scores have so far had a standard deviation of between 4.3 and 6.5 points. Scores are relative, so a country can fall because others rose. An asterisk marks a partial score, based on less than three quarters of the pillar weight available that month. The default weights are set by the author's judgement and benchmarked against the Elcano Global Presence Index, not fitted to it: the 2025 country rankings have a Spearman rank correlation of 0.90 with Elcano's 2025 overall ranking (10 countries, Bahrain excluded). Equal weights also give 0.90, and the five monthly pillars alone give 0.83. Elcano's score also includes economic and military presence. The sliders show how other weights change the results.</p>
+<p>When a pillar has no data for a month, the remaining weights are scaled up to total 100%. This happens in 2026, when annual tourism and aid totals are not yet available, so 2026 scores should not be compared directly with earlier ones. Pillars are added together, so high media volume can offset negative tone. The "Without media volume" preset shows the scores with that effect removed. The "Elcano survey weights" preset uses the weights from Elcano's expert survey for the matching pillars; Elcano has no tone measure, so tone is left out.</p>
+<p>Countries: the six Gulf Cooperation Council states, plus Egypt, Iran, Israel, Morocco and Türkiye as five other states with active regional or international profiles. Others, such as Jordan and Iraq, may be added in later versions.</p>
 <p>Limits: attention is not attraction; English-language media dominate GDELT; recent tourism months may be provisional.</p>`,
   },
   ar: {
-    title: 'مرصد القوة الناعمة في الشرق الأوسط', download: 'تنزيل CSV', asOf: 'الشهر المعروض',
+    title: 'مرصد القوة الناعمة في الشرق الأوسط', download: 'CSV: كل الأشهر', downloadM: 'CSV: الشهر المعروض', share: 'نسخ رابط هذا العرض', copied: 'تم نسخ الرابط', saveImg: 'حفظ كصورة', source: 'المصدر', updated: 'آخر تحديث للبيانات', custom: 'أوزان معدّلة',
+    imgTrend: 'الخط المتقطع عند 50 هو المتوسط الإقليمي. وعند الخط الرأسي يتغير عدد الركائز المتاحة، ولذلك يعود جزء من أي قفزة عنده إلى هذا التغيّر.',
+    imgHeat: 'الانحراف المعياري فوق (أخضر) أو تحت (أحمر) المتوسط الإقليمي. الخانة الفارغة: لا بيانات.',
+    imgProfile: 'كل ركيزة مقارنة بالمتوسط الإقليمي (0) بوحدات الانحراف المعياري.', imgPartial: '* درجة جزئية: بعض بياناتها غير متوفر.', asOf: 'الشهر المعروض',
+    smooth: 'متوسط 3 أشهر', compare: 'قارن مع', none: 'لا شيء', hideP: 'إخفاء الدرجات الجزئية', eventsSub: 'اضغط على تاريخ لعرض ذلك الشهر وتلك الدولة.',
+    presets: {def: 'الافتراضي', eq: 'أوزان متساوية', elc: 'أوزان استطلاع إلكانو', novol: 'دون حجم التغطية'},
+    nodata: 'لا بيانات', nPillars: (n) => `عدد الركائز: ${n}`,
+    effNote: (n) => `النسب هي الأوزان المستخدمة فعليًا في الشهر المعروض. عدد الركائز التي لا تتوفر لها بيانات في هذا الشهر: ${n}، ولذلك يزيد وزن الركائز الأخرى.`,
+    likeNote: 'تغيّر عدد الركائز خلال هذه الأشهر الثلاثة، ولذلك يقارن التغير الركائز المتاحة في الشهرين فقط.',
+    partNote: (c, v, k) => `* ستبلغ درجة ${c} ‏${v} (الترتيب ${k}) لو كانت ركائزها الناقصة عند المتوسط الإقليمي.`,
     sampleNote: 'تستخدم هذه الدرجات بيانات تجريبية إلى أن يتم ربط خط البيانات الشهري. سجل الأحداث حقيقي.',
     leader: 'المتصدر هذا الشهر', riser: 'أكبر صعود خلال 3 أشهر', faller: 'أكبر تراجع خلال 3 أشهر',
-    scoreNote: 'الدرجة المركبة (المتوسط الإقليمي = 50)', chgNote: 'التغير في الدرجة',
-    trendH: 'الدرجة المركبة شهريًا', trendSub: 'الخطوط المرقمة تشير إلى أحداث السجل. اضغط على دولة لإبرازها.',
+    scoreNote: 'الدرجة المركبة (المتوسط الإقليمي نحو 50)', chgNote: 'التغير في الدرجة',
+    trendH: 'الدرجة المركبة شهريًا', trendSub: 'الخطوط المرقمة تشير إلى أحداث السجل. اضغط على دولة لإبرازها. ويشير الخط الرأسي المتصل إلى تغيّر عدد الركائز المتاحة، ولذلك يعود جزء من أي قفزة عنده إلى هذا التغيّر.',
     weightsH: 'أوزان الركائز', weightsSub: 'غيّر وزن كل ركيزة، وستتحدث الدرجات والترتيب فورًا.', reset: 'إعادة الأوزان',
     heatH: 'نقاط القوة والضعف', heatSub: 'الانحراف المعياري فوق (أخضر) أو تحت (أحمر) المتوسط الإقليمي للشهر المعروض.',
     profileH: 'ملف الدولة', profileSub: 'كل ركيزة عبر الزمن مقارنة بالمتوسط الإقليمي (0). الخط المتقطع يشير إلى الشهر المعروض.',
@@ -213,7 +260,9 @@ const T = {
 <li><b>الاهتمام الرقمي</b>: مشاهدات صفحات ويكيبيديا بالإنجليزية والعربية والفرنسية.</li><li><b>السياحة</b>: الوافدون الدوليون من مكاتب الإحصاء الوطنية.</li>
 <li><b>الرياضة والفعاليات</b>: الأحداث الكبرى المستضافة مرجحة حسب مستواها.</li><li><b>المساعدات التنموية</b>: المساعدات الإنمائية الرسمية، إجماليات سنوية من منظمة التعاون الاقتصادي والتنمية (OECD).</li>
 <li><b>العلوم</b>: المنشورات المشتركة دوليًا في OpenAlex.</li></ul>
-<p>كل شهر تُحوَّل كل ركيزة إلى درجة معيارية بين الدول المشمولة، وتساوي درجة الدولة 50 مضافًا إليها عشرة أضعاف المتوسط المرجح لدرجاتها المعيارية في الركائز المتاحة ذلك الشهر. ولذلك يقارب المتوسط الإقليمي 50، وتراوح الانحراف المعياري للدرجات حتى الآن بين 4.3 و6.5 نقطة. والدرجات نسبية، فقد تتراجع دولة لأن غيرها تقدّم. وتشير علامة النجمة إلى درجة جزئية تستند إلى أقل من ثلاثة أرباع أوزان الركائز المتاحة ذلك الشهر. وقد حُددت الأوزان الافتراضية وفق تقدير الباحث، وقورنت نتائجها بمؤشر إلكانو للحضور العالمي دون ضبطها عليه: يبلغ معامل ارتباط الرتب بين ترتيب الدول لعام 2025 وترتيب إلكانو العام للسنة نفسها 0.90 (عشر دول، باستثناء البحرين). ويشمل مؤشر إلكانو أيضًا الحضور الاقتصادي والعسكري. وتتيح أشرطة التمرير معرفة أثر تغيير الأوزان في النتائج.</p>
+<p>كل شهر تُحوَّل كل ركيزة إلى درجة معيارية بين الدول المشمولة، وتساوي درجة الدولة 50 مضافًا إليها عشرة أضعاف المتوسط المرجح لدرجاتها المعيارية في الركائز المتاحة ذلك الشهر. ولذلك يقارب المتوسط الإقليمي 50، وتراوح الانحراف المعياري للدرجات حتى الآن بين 4.3 و6.5 نقطة. والدرجات نسبية، فقد تتراجع دولة لأن غيرها تقدّم. وتشير علامة النجمة إلى درجة جزئية تستند إلى أقل من ثلاثة أرباع أوزان الركائز المتاحة ذلك الشهر. وقد حُددت الأوزان الافتراضية وفق تقدير الباحث، وقورنت نتائجها بمؤشر إلكانو للحضور العالمي دون ضبطها عليه: يبلغ معامل سبيرمان لارتباط الرتب بين ترتيب الدول لعام 2025 وترتيب إلكانو العام للسنة نفسها 0.90 (عشر دول، باستثناء البحرين). وتعطي الأوزان المتساوية 0.90 أيضًا، بينما تعطي الركائز الشهرية الخمس وحدها 0.83. ويشمل مؤشر إلكانو أيضًا الحضور الاقتصادي والعسكري. وتتيح أشرطة التمرير معرفة أثر تغيير الأوزان في النتائج.</p>
+<p>إذا لم تتوفر بيانات ركيزة في شهر ما، تُرفع أوزان الركائز الأخرى ليبلغ مجموعها 100%. ويحدث ذلك في عام 2026 لأن إجماليات السياحة والمساعدات السنوية لم تصدر بعد، ولذلك لا ينبغي مقارنة درجات 2026 مباشرة بما قبلها. وتُجمع الركائز معًا، فقد يعوّض ارتفاع حجم التغطية نبرتها السلبية، ويعرض خيار «دون حجم التغطية» الدرجات بعد استبعاد هذا الأثر. ويستخدم خيار «أوزان استطلاع إلكانو» أوزان استطلاع خبراء إلكانو للركائز المقابلة، وتُستبعد النبرة لعدم وجود مقياس لها في إلكانو.</p>
+<p>الدول: دول مجلس التعاون لدول الخليج العربية الست، إضافة إلى مصر وإيران وإسرائيل والمغرب وتركيا بوصفها خمس دول أخرى ذات حضور إقليمي أو دولي نشط. وقد تُضاف دول أخرى، مثل الأردن والعراق، في إصدارات لاحقة.</p>
 <p>حدود المؤشر: الاهتمام لا يعني الجاذبية، وتهيمن وسائل الإعلام الإنجليزية على GDELT، وقد تكون أرقام السياحة الأخيرة مؤقتة.</p>`,
   },
 };
@@ -221,6 +270,14 @@ const T = {
 let lang = 'en';
 let weights = {...DEFAULT_W};
 let focus = null;
+let forceW = 0; // fixed width while drawing a chart for an image
+let smooth = false, hideP = false, cmp = ['', ''];
+const PRESETS = {
+  def: DEFAULT_W,
+  eq: {media_volume: 10, media_tone: 10, digital_attention: 10, tourism: 10, sport_events: 10, aid: 10, science: 10},
+  elc: {media_volume: 4, media_tone: 0, digital_attention: 4, tourism: 7, sport_events: 5, aid: 7, science: 8}, // Elcano expert survey: information 4.0 split in two, tourism 3.5, sports 2.5, cooperation 3.5, science 4.0
+  novol: {...DEFAULT_W, media_volume: 0},
+};
 let monthIdx = 0;
 let DATA, EVENTS, MONTHS, ISOS, Z, SCORES;
 
@@ -297,9 +354,38 @@ function isPartial(m, iso) {
   return avail > 0 && have / avail < 0.75;
 }
 
+const avail = (m) => PILLARS.filter((p) => Z[m][p]);
+
+// Score from a chosen set of pillars; fill = z-score to assume for missing pillars (omit to skip them)
+function scoreWith(m, iso, ps, fill) {
+  let wz = 0, ws = 0;
+  for (const p of ps) {
+    let z = Z[m][p] && Z[m][p][iso];
+    if (z == null) { if (fill == null) continue; z = fill; }
+    wz += weights[p] * z; ws += weights[p];
+  }
+  return ws ? 50 + 10 * wz / ws : null;
+}
+const samePillars = (a, b) => avail(a).join() === avail(b).join();
+
+function change(m, prev, iso) {
+  if (samePillars(m, prev)) return SCORES[m][iso] == null || SCORES[prev][iso] == null ? null : SCORES[m][iso] - SCORES[prev][iso];
+  const ps = avail(m).filter((p) => Z[prev][p] && Z[m][p][iso] != null && Z[prev][p][iso] != null);
+  const a = scoreWith(m, iso, ps), b = scoreWith(prev, iso, ps);
+  return a == null || b == null ? null : a - b;
+}
+
+function plotted(iso) {
+  return MONTHS.map((mo, i) => {
+    if (!smooth) return SCORES[mo][iso];
+    const v = MONTHS.slice(Math.max(0, i - 2), i + 1).map((q) => SCORES[q][iso]).filter((q) => q != null);
+    return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+  });
+}
+
 function ranking(mi) {
   const m = MONTHS[mi], prev = MONTHS[Math.max(0, mi - 3)];
-  return ISOS.map((iso) => ({iso, score: SCORES[m][iso], chg: Math.round((SCORES[m][iso] - SCORES[prev][iso]) * 10) / 10}))
+  return ISOS.map((iso) => ({iso, score: SCORES[m][iso], chg: Math.round((change(m, prev, iso) || 0) * 10) / 10}))
     .filter((r) => r.score != null)
     .sort((a, b) => b.score - a.score);
 }
@@ -319,6 +405,10 @@ function renderHeadline() {
   const m = MONTHS[monthIdx];
   $('month-label').textContent = fmtMonth(m);
   const rk = ranking(monthIdx);
+  if (!rk.length) { // every weight in use is zero
+    ['c-leader', 'c-leader-n', 'c-riser', 'c-riser-n', 'c-faller', 'c-faller-n', 'lede', 'rank-note'].forEach((id) => { $(id).textContent = ''; });
+    $('rank').replaceChildren(); return;
+  }
   const full = rk.filter((r) => !isPartial(m, r.iso)); // headline cards use complete scores only
   const pool = full.length ? full : rk;
   const byChg = [...pool].sort((a, b) => b.chg - a.chg);
@@ -331,13 +421,20 @@ function renderHeadline() {
   $('lede').textContent = T[lang].lede(fmtMonth(m), cname(lead.iso), lead.score.toFixed(1), cname(rise.iso), signed(rise.chg));
 
   const tb = $('rank'); tb.replaceChildren();
-  rk.forEach((r, i) => {
+  (hideP ? full : rk).forEach((r, i) => {
     const tr = tb.insertRow();
     tr.insertCell().textContent = i + 1; tr.cells[0].className = 'n';
     const c = tr.insertCell(); const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = color(r.iso); sw.style.marginInlineEnd = '6px'; c.append(sw, cname(r.iso) + (isPartial(m, r.iso) ? ' *' : ''));
     const s = tr.insertCell(); s.className = 'n'; s.textContent = r.score.toFixed(1);
     const ch = tr.insertCell(); ch.className = 'n ' + (r.chg >= 0 ? 'up' : 'down'); ch.textContent = signed(r.chg);
   });
+  const notes = [];
+  if (!hideP) rk.filter((r) => isPartial(m, r.iso)).forEach((r) => {
+    const v = scoreWith(m, r.iso, avail(m), 0);
+    notes.push(t('partNote')(cname(r.iso), v.toFixed(1), 1 + rk.filter((q) => q.iso !== r.iso && q.score > v).length));
+  });
+  if (!samePillars(m, MONTHS[Math.max(0, monthIdx - 3)])) notes.push(t('likeNote'));
+  $('rank-note').textContent = notes.join(' ');
 }
 
 function renderLegend() {
@@ -348,15 +445,17 @@ function renderLegend() {
     b.type = 'button'; b.className = 'leg'; b.setAttribute('aria-pressed', String(focus === iso));
     const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = color(iso);
     b.append(sw, cname(iso));
-    b.onclick = () => { focus = focus === iso ? null : iso; renderLegend(); renderTrend(); };
+    b.onclick = () => { focus = focus === iso ? null : iso; renderLegend(); renderTrend(); saveState(); };
     lg.append(b);
   });
 }
 
 function renderTrend() {
   const box = $('trend'); box.replaceChildren();
-  const W = Math.max(320, box.clientWidth || 700), H = 320, m = {t: 20, r: 12, b: 28, l: 34};
-  const all = MONTHS.flatMap((mo) => ISOS.map((i) => SCORES[mo][i])).filter((v) => v != null);
+  const W = forceW || Math.max(320, box.clientWidth || 700), H = W > 600 ? 440 : 320, m = {t: 20, r: forceW ? 118 : 12, b: 28, l: 34};
+  const P = {}; ISOS.forEach((i) => { P[i] = plotted(i); });
+  const all = ISOS.flatMap((i) => P[i]).filter((v) => v != null);
+  if (!all.length) return;
   let lo = Math.floor(Math.min(...all) / 5) * 5, hi = Math.ceil(Math.max(...all) / 5) * 5;
   const x = (i) => m.l + (i / (MONTHS.length - 1)) * (W - m.l - m.r);
   const y = (v) => m.t + (1 - (v - lo) / (hi - lo)) * (H - m.t - m.b);
@@ -367,15 +466,40 @@ function renderTrend() {
   }
   const step = Math.max(1, Math.ceil(MONTHS.length / Math.floor((W - m.l) / 70)));
   MONTHS.forEach((mo, i) => { if (i % step === 0) el('text', {x: x(i), y: H - 8, 'text-anchor': 'middle'}, svg).textContent = shortMonth(mo); });
+  let lastX = -99; // keep event numbers from overlapping
   EVENTS.forEach((e, n) => {
     const i = MONTHS.indexOf(e.month); if (i < 0) return;
+    lastX = Math.max(x(i), lastX + 10);
     el('line', {x1: x(i), x2: x(i), y1: m.t, y2: H - m.b, stroke: 'var(--muted)', 'stroke-dasharray': '2 3', opacity: 0.6}, svg);
-    el('text', {x: x(i), y: m.t - 6, 'text-anchor': 'middle'}, svg).textContent = n + 1;
+    const mk = el('text', {x: lastX, y: m.t - 6, 'text-anchor': 'middle', style: 'cursor:pointer'}, svg);
+    mk.textContent = n + 1;
+    el('title', {}, mk).textContent = evText(e);
+    mk.addEventListener('click', () => goEvent(e));
   });
-  el('rect', {x: x(monthIdx) - 1, y: m.t, width: 2, height: H - m.t - m.b, fill: 'var(--accent)', opacity: 0.35}, svg);
+  MONTHS.forEach((mo, i) => {
+    if (!i || samePillars(mo, MONTHS[i - 1])) return;
+    const bx = (x(i) + x(i - 1)) / 2;
+    el('line', {x1: bx, x2: bx, y1: m.t, y2: H - m.b, stroke: 'var(--warn)', 'stroke-width': 1.5}, svg);
+    el('text', {x: bx - 5, y: H - m.b - 6, 'text-anchor': 'end'}, svg).textContent = t('nPillars')(avail(MONTHS[i - 1]).length);
+    el('text', {x: bx + 5, y: H - m.b - 6}, svg).textContent = t('nPillars')(avail(mo).length);
+  });
+  if (!forceW) el('rect', {x: x(monthIdx) - 1, y: m.t, width: 2, height: H - m.t - m.b, fill: 'var(--accent)', opacity: 0.35}, svg);
   for (const iso of ISOS) {
-    const d = MONTHS.map((mo, i) => SCORES[mo][iso] == null ? null : `${x(i)},${y(SCORES[mo][iso])}`).filter(Boolean);
+    const d = P[iso].map((v, i) => v == null ? null : `${x(i)},${y(v)}`).filter(Boolean);
     el('polyline', {points: d.join(' '), fill: 'none', stroke: color(iso), 'stroke-width': focus === iso ? 2.75 : 1.6, opacity: !focus || focus === iso ? 1 : 0.15, 'stroke-linejoin': 'round'}, svg);
+  }
+  if (forceW) { // name each line at its end, spaced so that names do not overlap
+    const last = MONTHS.length - 1, gap = 15;
+    const lab = ISOS.filter((c) => P[c][last] != null).map((c) => ({c, y0: y(P[c][last])})).sort((a, b) => a.y0 - b.y0);
+    lab.forEach((q, k) => { q.y = k ? Math.max(q.y0, lab[k - 1].y + gap) : q.y0; });
+    const over = lab.length ? lab[lab.length - 1].y - (H - m.b) : 0;
+    if (over > 0) for (let k = lab.length - 1; k >= 0; k--) lab[k].y = Math.min(lab[k].y, k === lab.length - 1 ? H - m.b : lab[k + 1].y - gap);
+    lab.forEach((q) => {
+      const g = el('g', {opacity: !focus || focus === q.c ? 1 : 0.45}, svg);
+      el('polyline', {points: `${x(last) + 2},${q.y0} ${x(last) + 14},${q.y} ${x(last) + 22},${q.y}`, fill: 'none', stroke: color(q.c), 'stroke-width': 1.5}, g);
+      el('text', {x: x(last) + 26, y: q.y + 4, style: 'fill:var(--fg)'}, g).textContent = `${cname(q.c)}${isPartial(MONTHS[last], q.c) ? ' *' : ''}`;
+    });
+    return;
   }
   const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; box.append(tip);
   const guide = el('line', {y1: m.t, y2: H - m.b, stroke: 'var(--muted)', opacity: 0}, svg);
@@ -388,12 +512,12 @@ function renderTrend() {
     guide.setAttribute('x1', x(i)); guide.setAttribute('x2', x(i)); guide.setAttribute('opacity', 1);
     tip.replaceChildren();
     const h = document.createElement('div'); h.className = 'h'; h.textContent = fmtMonth(mo); tip.append(h);
-    EVENTS.forEach((e, n) => { if (e.month === mo) { const d = document.createElement('div'); d.className = 'h'; d.textContent = `${n + 1}. ${lang === 'ar' && e.event_ar ? e.event_ar : e.event}`; tip.append(d); } });
-    [...ISOS].sort((a, b) => SCORES[mo][b] - SCORES[mo][a]).forEach((iso) => {
+    EVENTS.forEach((e, n) => { if (e.month === mo) { const d = document.createElement('div'); d.className = 'h'; d.textContent = `${n + 1}. ${evText(e)}`; d.style.maxWidth = '240px'; tip.append(d); } });
+    ISOS.filter((q) => P[q][i] != null).sort((a, b) => P[b][i] - P[a][i]).forEach((iso) => {
       const row = document.createElement('div'); row.className = 'r';
       const a = document.createElement('span'); const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = color(iso); sw.style.marginInlineEnd = '6px';
       a.append(sw, cname(iso));
-      const b = document.createElement('span'); b.textContent = SCORES[mo][iso].toFixed(1);
+      const b = document.createElement('span'); b.textContent = P[iso][i].toFixed(1);
       row.append(a, b); tip.append(row);
     });
     tip.hidden = false;
@@ -416,8 +540,8 @@ function renderHeat() {
   const box = $('heat'); box.replaceChildren();
   const m = MONTHS[monthIdx];
   const order = ranking(monthIdx).map((r) => r.iso);
-  const W = Math.max(320, box.clientWidth || 700);
-  const narrow = W < 600, labelW = narrow ? 92 : 120, head = narrow ? 86 : 34, rowH = 32;
+  const W = forceW || Math.max(320, box.clientWidth || 700);
+  const narrow = W < 600, labelW = narrow ? 92 : forceW ? 88 : 120, head = narrow ? 86 : 34, rowH = 32;
   const colW = (W - labelW) / PILLARS.length, H = head + order.length * rowH + 4;
   const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': t('heatH')}, box);
   PILLARS.forEach((p, j) => {
@@ -427,11 +551,11 @@ function renderHeat() {
   });
   order.forEach((iso, i) => {
     const yy = head + i * rowH;
-    el('text', {x: 0, y: yy + rowH / 2 + 4, fill: 'var(--fg)'}, svg).textContent = cname(iso);
+    el('text', {x: 0, y: yy + rowH / 2 + 4, style: 'fill:var(--fg)'}, svg).textContent = cname(iso) + (isPartial(m, iso) ? ' *' : '');
     PILLARS.forEach((p, j) => {
       const z = Z[m][p] && Z[m][p][iso]; if (z == null) return;
-      el('rect', {x: labelW + j * colW + 1, y: yy + 1, width: colW - 2, height: rowH - 2, rx: 4, fill: z >= 0 ? 'var(--ok)' : 'var(--bad)', 'fill-opacity': Math.min(0.85, 0.08 + Math.abs(z) / 2.6)}, svg);
-      el('text', {x: labelW + j * colW + colW / 2, y: yy + rowH / 2 + 4, 'text-anchor': 'middle', fill: 'var(--fg)'}, svg).textContent = signed(z);
+      el('rect', {x: labelW + j * colW + 1, y: yy + 1, width: colW - 2, height: rowH - 2, rx: 4, fill: z >= 0 ? 'var(--ok)' : 'var(--bad)', 'fill-opacity': Math.min(0.6, 0.06 + Math.abs(z) / 4)}, svg);
+      el('text', {x: labelW + j * colW + colW / 2, y: yy + rowH / 2 + 4, 'text-anchor': 'middle', style: 'fill:var(--fg)'}, svg).textContent = signed(z);
     });
   });
 }
@@ -440,19 +564,25 @@ function renderCountrySelect() {
   const sel = $('country'); const cur = sel.value || 'SAU';
   sel.replaceChildren(...ISOS.map((iso) => new Option(cname(iso), iso)));
   sel.value = ISOS.includes(cur) ? cur : ISOS[0];
+  ['cmp1', 'cmp2'].forEach((id, k) => {
+    $(id).replaceChildren(new Option(t('none'), ''), ...ISOS.map((iso) => new Option(cname(iso), iso)));
+    $(id).value = ISOS.includes(cmp[k]) ? cmp[k] : '';
+  });
 }
 
 function renderMultiples() {
   const box = $('multiples'); box.replaceChildren();
   const iso = $('country').value;
+  const group = [...new Set([iso, ...cmp])].filter((c) => ISOS.includes(c));
+  $('cmp-key').replaceChildren(...(group.length > 1 ? group : []).map((c) => { const k = document.createElement('span'); k.className = 'leg'; k.style.cursor = 'default'; const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = color(c); k.append(sw, cname(c)); return k; }));
   for (const p of PILLARS) {
     const cell = document.createElement('div');
     const title = document.createElement('div'); title.className = 't'; title.textContent = pname(p);
     const c = document.createElement('div'); c.className = 'chart';
     cell.append(title, c); box.append(cell);
     const W = 260, H = 110, m = {t: 6, r: 6, b: 18, l: 26};
-    const vals = MONTHS.map((mo) => Z[mo][p] && Z[mo][p][iso]);
-    const lim = Math.max(2, Math.ceil(Math.max(...vals.filter((v) => v != null).map(Math.abs))));
+    const series = group.map((c) => MONTHS.map((mo) => Z[mo][p] && Z[mo][p][c]));
+    const lim = Math.max(2, Math.ceil(Math.max(0, ...series.flat().filter((v) => v != null).map(Math.abs))));
     const x = (i) => m.l + (i / (MONTHS.length - 1)) * (W - m.l - m.r);
     const y = (v) => m.t + (1 - (v + lim) / (2 * lim)) * (H - m.t - m.b);
     const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${cname(iso)}: ${pname(p)}`}, c);
@@ -461,14 +591,26 @@ function renderMultiples() {
     el('text', {x: m.l, y: H - 4}, svg).textContent = shortMonth(MONTHS[0]);
     el('text', {x: W - m.r, y: H - 4, 'text-anchor': 'end'}, svg).textContent = shortMonth(MONTHS[MONTHS.length - 1]);
     el('line', {x1: x(monthIdx), x2: x(monthIdx), y1: m.t, y2: H - m.b, stroke: 'var(--accent)', 'stroke-dasharray': '2 2'}, svg);
-    const pts = vals.map((v, i) => v == null ? null : `${x(i)},${y(v)}`).filter(Boolean).join(' ');
-    el('polyline', {points: pts, fill: 'none', stroke: color(iso), 'stroke-width': 1.8}, svg);
-    const cur = vals[monthIdx];
-    if (cur != null) {
-      el('circle', {cx: x(monthIdx), cy: y(cur), r: 3.5, fill: color(iso)}, svg);
-      el('text', {x: Math.min(x(monthIdx) + 6, W - 30), y: y(cur) - 6, fill: 'var(--fg)'}, svg).textContent = signed(cur);
-    }
+    series.forEach((vals, k) => {
+      const c2 = color(group[k]);
+      const pts = vals.map((v, i) => v == null ? null : `${x(i)},${y(v)}`).filter(Boolean).join(' ');
+      el('polyline', {points: pts, fill: 'none', stroke: c2, 'stroke-width': 1.8}, svg);
+      const cur = vals[monthIdx];
+      if (cur == null) return;
+      el('circle', {cx: x(monthIdx), cy: y(cur), r: 3.5, fill: c2}, svg);
+      if (group.length === 1) el('text', {x: Math.min(x(monthIdx) + 6, W - 30), y: y(cur) - 6, fill: 'var(--fg)'}, svg).textContent = signed(cur);
+    });
   }
+}
+
+const evText = (e) => (lang === 'ar' && e.event_ar ? e.event_ar : e.event);
+
+function goEvent(e) {
+  const i = MONTHS.indexOf(e.month); if (i < 0) return;
+  monthIdx = i; $('month').value = i;
+  if (ISOS.includes(e.iso3)) { focus = e.iso3; $('country').value = e.iso3; }
+  renderLegend(); renderMonthDependent();
+  $('trend').scrollIntoView({behavior: 'smooth', block: 'center'});
 }
 
 function renderEvents() {
@@ -476,44 +618,208 @@ function renderEvents() {
   EVENTS.forEach((e, i) => {
     const tr = tb.insertRow();
     tr.insertCell().textContent = i + 1;
-    const d = tr.insertCell(); d.textContent = e.date; d.style.whiteSpace = 'nowrap';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'evb'; b.textContent = e.date; b.onclick = () => goEvent(e);
+    tr.insertCell().append(b);
     tr.insertCell().textContent = cname(e.iso3);
-    tr.insertCell().textContent = lang === 'ar' && e.event_ar ? e.event_ar : e.event;
+    tr.insertCell().textContent = evText(e);
   });
 }
 
+function renderEffective() {
+  const av = avail(MONTHS[monthIdx]);
+  const tot = av.reduce((a, p) => a + weights[p], 0) || 1;
+  $('weights').querySelectorAll('.pct').forEach((n, k) => {
+    const p = PILLARS[k];
+    n.textContent = av.includes(p) ? (Math.round(weights[p] / tot * 1000) / 10) + '%' : t('nodata');
+  });
+  const miss = PILLARS.length - av.length;
+  $('eff-note').textContent = miss ? t('effNote')(miss) : '';
+  $('presets').querySelectorAll('button').forEach((b) => {
+    const w = PRESETS[b.dataset.k];
+    b.setAttribute('aria-pressed', String(PILLARS.every((p) => w[p] === weights[p])));
+  });
+}
+
+function weightsChanged() { computeScores(); renderEffective(); renderLegend(); renderTrend(); renderHeadline(); renderHeat(); saveState(); }
+
 function renderWeights() {
+  $('presets').replaceChildren(...Object.keys(PRESETS).map((k) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.dataset.k = k; b.textContent = t('presets')[k];
+    b.onclick = () => { weights = {...PRESETS[k]}; renderWeights(); weightsChanged(); };
+    return b;
+  }));
   const box = $('weights'); box.replaceChildren();
-  const total = PILLARS.reduce((a, p) => a + weights[p], 0) || 1;
   for (const p of PILLARS) {
     const lab = document.createElement('label');
     const name = document.createElement('span'); name.textContent = pname(p);
-    const pct = document.createElement('span'); pct.className = 'pct'; pct.textContent = Math.round(weights[p] / total * 100) + '%';
+    const pct = document.createElement('span'); pct.className = 'pct';
     const inp = document.createElement('input'); inp.type = 'range'; inp.min = 0; inp.max = 40; inp.step = 1; inp.value = weights[p];
     inp.setAttribute('aria-label', pname(p));
-    inp.oninput = () => {
-      weights[p] = Number(inp.value);
-      const tot = PILLARS.reduce((a, q) => a + weights[q], 0) || 1;
-      box.querySelectorAll('.pct').forEach((n, k) => { n.textContent = Math.round(weights[PILLARS[k]] / tot * 100) + '%'; });
-      computeScores(); renderLegend(); renderTrend(); renderHeadline(); renderHeat();
-    };
+    inp.oninput = () => { weights[p] = Number(inp.value); weightsChanged(); };
     lab.append(name, pct, inp); box.append(lab);
   }
+  renderEffective();
 }
 
-function renderMonthDependent() { renderHeadline(); renderTrend(); renderHeat(); renderMultiples(); }
+// ---------- link to a view ----------
+// ---------- save a chart as an image ----------
+const LIGHT = {bg: '#fbfaf7', panel: '#ffffff', fg: '#1d1d1b', muted: '#6b6a64', line: '#e4e1d8', grid: '#eeebe3', accent: '#1f6f8b', ok: '#2e7d4f', bad: '#b3412e', warn: '#c08a1e',
+  c1: '#1f6f8b', c2: '#d1603d', c3: '#5b8c3a', c4: '#8e5aa8', c5: '#c9a227', c6: '#3c4f76', c7: '#c2577f', c8: '#5aa5a0', c9: '#8a6a4f', c10: '#4d8fd6', c11: '#a3a33a'};
+const SITE = 'hishamsoliman84.github.io/middle-east-soft-power-observatory';
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Arial, sans-serif';
+
+function buildImage(kind) {
+  const W = 860, pad = 32, inner = W - 2 * pad, rtl = lang === 'ar', mo = MONTHS[monthIdx];
+  const svg = el('svg', {xmlns: svgNS, width: W});
+  const bg = el('rect', {width: W, fill: 'var(--panel)'}, svg);
+  el('style', {}, svg).textContent = `text{font-family:${SANS}} .chart text{font-size:12px;fill:#6b6a64}`;
+  const cx = document.createElement('canvas').getContext('2d');
+  let y = pad;
+  const para = (txt, size, o = {}) => {
+    cx.font = `${o.bold ? 600 : 400} ${size}px ${SANS}`;
+    const lines = []; let cur = '';
+    for (const w of txt.split(' ')) { const next = cur ? cur + ' ' + w : w; if (cur && cx.measureText(next).width > inner) { lines.push(cur); cur = w; } else cur = next; }
+    lines.push(cur);
+    for (const l of lines) {
+      y += size * 1.4;
+      el('text', {x: rtl ? W - pad : pad, y: y - size * 0.35, direction: rtl ? 'rtl' : 'ltr', 'font-size': size, 'font-weight': o.bold ? 600 : 400, fill: o.fill || 'var(--muted)'}, svg).textContent = l;
+    }
+  };
+  const nest = (src, x, yy, w) => {
+    const c = src.cloneNode(true), [, , vw, vh] = src.getAttribute('viewBox').split(' ').map(Number), h = vh * w / vw;
+    for (const [k, v] of Object.entries({x, y: yy, width: w, height: h, class: 'chart', overflow: 'visible'})) c.setAttribute(k, v);
+    svg.append(c); return h;
+  };
+  const draw = (fn) => { forceW = inner; try { fn(); } finally { forceW = 0; } };
+  const group = [...new Set([$('country').value, ...cmp])].filter((c) => ISOS.includes(c));
+  const span = `${fmtMonth(MONTHS[0])} – ${fmtMonth(MONTHS[MONTHS.length - 1])}`;
+  const heads = {
+    trend: [t('trendH'), span + (smooth ? ` (${t('smooth')})` : '')], heat: [t('heatH'), fmtMonth(mo)],
+    rank: [t('rankH'), fmtMonth(mo)], profile: [`${t('profileH')}: ${group.map(cname).join(lang === 'ar' ? '، ' : ', ')}`, span],
+  }[kind];
+  para(heads[0], 24, {bold: true, fill: 'var(--fg)'}); para(heads[1], 15); y += 14;
+  const partial = ISOS.some((c) => SCORES[mo][c] != null && isPartial(mo, c));
+  const notes = [];
+  if (kind === 'trend') {
+    draw(renderTrend); y += nest($('trend').querySelector('svg'), pad, y, inner) + 12; renderTrend();
+    EVENTS.forEach((e, n) => { if (MONTHS.includes(e.month)) para(`${n + 1}. ${fmtMonth(e.month)}: ${evText(e)}`, 12.5, {fill: 'var(--fg)'}); });
+    y += 6; notes.push(t('imgTrend'));
+    if (ISOS.some((c) => isPartial(MONTHS[MONTHS.length - 1], c))) notes.push(t('imgPartial'));
+  } else if (kind === 'heat') {
+    draw(renderHeat); y += nest($('heat').querySelector('svg'), pad, y, inner) + 12; renderHeat();
+    notes.push(t('imgHeat')); if (partial) notes.push(t('imgPartial'));
+  } else if (kind === 'profile') {
+    if (group.length > 1) {
+      let x = rtl ? W - pad : pad; cx.font = `400 14px ${SANS}`;
+      group.forEach((c) => {
+        const w = cx.measureText(cname(c)).width, d = rtl ? -1 : 1;
+        el('rect', {x: rtl ? x - 11 : x, y: y + 3, width: 11, height: 11, rx: 2, fill: color(c)}, svg);
+        el('text', {x: x + d * 17, y: y + 13, 'font-size': 14, direction: rtl ? 'rtl' : 'ltr', fill: 'var(--fg)'}, svg).textContent = cname(c); x += d * (w + 40);
+      });
+      y += 30;
+    }
+    const cells = [...$('multiples').querySelectorAll('svg')], gap = 22, cw = (inner - 2 * gap) / 3; let h = 0;
+    cells.forEach((c, k) => {
+      const col = rtl ? 2 - k % 3 : k % 3, x = pad + col * (cw + gap);
+      if (k && k % 3 === 0) y += h + 40;
+      el('text', {x: rtl ? x + cw : x, y: y + 12, 'font-size': 14, 'font-weight': 600, direction: rtl ? 'rtl' : 'ltr', fill: 'var(--fg)'}, svg).textContent = pname(PILLARS[k]);
+      h = nest(c, x, y + 20, cw);
+    });
+    y += h + 34; notes.push(t('imgProfile'));
+  } else {
+    const rows = ranking(monthIdx).filter((q) => !hideP || !isPartial(mo, q.iso)), rh = 34;
+    const X = (v) => rtl ? W - pad - v : pad + v, anc = rtl ? 'start' : 'end'; // numbers stay left-to-right
+    const put = (v, yy, txt, a = {}) => { el('text', {'font-size': 16, fill: 'var(--fg)', ...a, x: X(v), y: yy}, svg).textContent = txt; };
+    const name = {direction: rtl ? 'rtl' : 'ltr'};
+    const lo = 35, hi = Math.max(65, ...rows.map((q) => q.score));
+    put(56, y + 12, t('country'), {...name, 'font-size': 13, fill: 'var(--muted)'});
+    put(560, y + 12, t('score'), {'font-size': 13, 'text-anchor': anc, fill: 'var(--muted)'}); put(inner, y + 12, t('chg3'), {'font-size': 13, 'text-anchor': anc, fill: 'var(--muted)'});
+    y += 22;
+    rows.forEach((q, k) => {
+      el('line', {x1: pad, x2: W - pad, y1: y, y2: y, stroke: 'var(--line)'}, svg);
+      put(22, y + 22, k + 1, {'text-anchor': anc, fill: 'var(--muted)'});
+      put(56, y + 22, cname(q.iso) + (isPartial(mo, q.iso) ? ' *' : ''), name);
+      const w = Math.max(3, (q.score - lo) / (hi - lo) * 290);
+      const dot = X(210 + w), base = X(210);
+      el('line', {x1: base, x2: dot, y1: y + rh / 2, y2: y + rh / 2, stroke: 'var(--line)', 'stroke-width': 2}, svg);
+      el('circle', {cx: dot, cy: y + rh / 2, r: 6, fill: color(q.iso)}, svg);
+      put(560, y + 22, q.score.toFixed(1), {'text-anchor': anc, 'font-weight': 600});
+      put(inner, y + 22, signed(q.chg), {'text-anchor': anc, fill: q.chg >= 0 ? 'var(--ok)' : 'var(--bad)'});
+      y += rh;
+    });
+    y += 12; notes.push($('rank-note').textContent || (partial && !hideP ? t('imgPartial') : ''));
+  }
+  if (kind !== 'profile' && PILLARS.some((p) => weights[p] !== DEFAULT_W[p])) {
+    const k = Object.keys(PRESETS).find((q) => PILLARS.every((p) => PRESETS[q][p] === weights[p]));
+    notes.push(`${t('weightsH')}: ${k ? t('presets')[k] : t('custom') + ' (' + PILLARS.map((p) => `${pname(p)} ${weights[p]}`).join(', ') + ')'}.`);
+  }
+  notes.filter(Boolean).forEach((n) => para(n, 12.5)); y += 8;
+  el('line', {x1: pad, x2: W - pad, y1: y, y2: y, stroke: 'var(--line)'}, svg); y += 6;
+  para(`${t('source')}: ${t('title')}${lang === 'ar' ? '، ' : ', '}${t('updated')} ${DATA.generated || MONTHS[MONTHS.length - 1]}`, 12.5);
+  para(SITE, 12.5); y += pad - 10;
+  bg.setAttribute('height', y); svg.setAttribute('height', y); svg.setAttribute('viewBox', `0 0 ${W} ${y}`);
+  const text = new XMLSerializer().serializeToString(svg).replace(/var\(--(\w+)\)/g, (_, k) => LIGHT[k] || '#000');
+  return {text, W, H: y};
+}
+
+async function saveImage(kind) {
+  const {text, W, H} = buildImage(kind);
+  const img = new Image();
+  await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text); });
+  const c = document.createElement('canvas'); c.width = W * 2; c.height = Math.ceil(H) * 2;
+  const g = c.getContext('2d'); g.scale(2, 2); g.drawImage(img, 0, 0, W, H);
+  const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
+  const file = new File([blob], `soft_power_${kind}_${MONTHS[monthIdx]}_${lang}.png`, {type: 'image/png'});
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file]}); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function renderSource() {
+  document.querySelectorAll('.src').forEach((n) => { n.textContent = `${t('source')}: ${t('title')}${lang === 'ar' ? '، ' : ', '}${fmtMonth(MONTHS[monthIdx])}`; });
+}
+
+function saveState() {
+  const q = new URLSearchParams();
+  if (lang !== 'en') q.set('lang', lang);
+  if (monthIdx !== MONTHS.length - 1) q.set('month', MONTHS[monthIdx]);
+  if (focus) q.set('focus', focus);
+  if ($('country').value && $('country').value !== 'SAU') q.set('country', $('country').value);
+  if (cmp.some(Boolean)) q.set('compare', cmp.filter(Boolean).join(','));
+  if (PILLARS.some((p) => weights[p] !== DEFAULT_W[p])) q.set('w', PILLARS.map((p) => weights[p]).join(','));
+  if (smooth) q.set('avg', '3');
+  if (hideP) q.set('partial', 'hide');
+  try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (e) { /* not available in some previews */ }
+}
+
+function loadState() {
+  const q = new URLSearchParams(location.search);
+  if (q.get('lang') === 'ar') lang = 'ar';
+  const i = MONTHS.indexOf(q.get('month')); if (i >= 0) monthIdx = i;
+  if (ISOS.includes(q.get('focus'))) focus = q.get('focus');
+  const c = (q.get('compare') || '').split(',').filter((v) => ISOS.includes(v)); cmp = [c[0] || '', c[1] || ''];
+  const w = (q.get('w') || '').split(',');
+  if (w.length === PILLARS.length && w.every((v) => /^\d{1,2}$/.test(v) && Number(v) <= 40) && w.some((v) => Number(v) > 0)) PILLARS.forEach((p, k) => { weights[p] = Number(w[k]); });
+  smooth = q.get('avg') === '3'; hideP = q.get('partial') === 'hide';
+  $('smooth').checked = smooth; $('hidep').checked = hideP;
+  return ISOS.includes(q.get('country')) ? q.get('country') : null;
+}
+
+function renderMonthDependent() { renderHeadline(); renderTrend(); renderHeat(); renderMultiples(); renderEffective(); renderSource(); saveState(); }
 
 function renderAll() {
   renderText(); renderWeights(); renderCountrySelect(); renderLegend(); renderEvents(); renderMonthDependent();
 }
 
-function downloadCSV() {
-  const lines = ['month,iso3,country,score,' + PILLARS.map((p) => p + '_z').join(',')];
-  for (const m of MONTHS) for (const iso of ISOS) {
-    lines.push([m, iso, '"' + T.en.countries[iso] + '"', SCORES[m][iso], ...PILLARS.map((p) => (Z[m][p] && Z[m][p][iso] != null ? Z[m][p][iso].toFixed(3) : ''))].join(','));
+function downloadCSV(months, name) {
+  const lines = ['month,iso3,country,score,partial,pillars_with_data,' + PILLARS.map((p) => p + '_z').join(',')];
+  for (const m of months) for (const iso of ISOS) {
+    lines.push([m, iso, '"' + T.en.countries[iso] + '"', SCORES[m][iso], isPartial(m, iso) ? 'yes' : 'no', PILLARS.filter((p) => Z[m][p] && Z[m][p][iso] != null).length, ...PILLARS.map((p) => (Z[m][p] && Z[m][p][iso] != null ? Z[m][p][iso].toFixed(3) : ''))].join(','));
   }
   const blob = new Blob([lines.join('\n')], {type: 'text/csv'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'soft_power_scores.csv'; a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
@@ -525,15 +831,28 @@ async function load() {
 
 load().then(({indicators, events}) => {
   DATA = indicators; EVENTS = events;
-  prepare(DATA); computeScores();
+  prepare(DATA);
   monthIdx = MONTHS.length - 1;
+  const startCountry = loadState();
+  computeScores();
   const r = $('month'); r.max = MONTHS.length - 1; r.value = monthIdx;
   r.oninput = () => { monthIdx = Number(r.value); renderMonthDependent(); };
   $('sample-note').hidden = !DATA.sample;
   $('lang').onclick = () => { lang = lang === 'en' ? 'ar' : 'en'; renderAll(); };
   $('reset').onclick = () => { weights = {...DEFAULT_W}; computeScores(); renderAll(); };
-  $('country').onchange = renderMultiples;
-  $('dl').onclick = downloadCSV;
+  $('country').onchange = () => { renderMultiples(); saveState(); };
+  ['cmp1', 'cmp2'].forEach((id, k) => { $(id).onchange = () => { cmp[k] = $(id).value; renderMultiples(); saveState(); }; });
+  document.querySelectorAll('[data-img]').forEach((b) => { b.onclick = () => saveImage(b.dataset.img).catch((e) => console.error(e)); });
+  $('smooth').onchange = () => { smooth = $('smooth').checked; renderTrend(); saveState(); };
+  $('hidep').onchange = () => { hideP = $('hidep').checked; renderHeadline(); saveState(); };
+  $('dl').onclick = () => downloadCSV(MONTHS, 'soft_power_scores_all.csv');
+  $('dlm').onclick = () => downloadCSV([MONTHS[monthIdx]], `soft_power_scores_${MONTHS[monthIdx]}.csv`);
+  $('share').onclick = async () => {
+    saveState();
+    try { await navigator.clipboard.writeText(location.href); $('share').textContent = t('copied'); } catch (e) { window.prompt(t('share'), location.href); }
+    setTimeout(() => { $('share').textContent = t('share'); }, 1800);
+  };
+  renderCountrySelect(); if (startCountry) $('country').value = startCountry;
   renderAll();
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(renderMonthDependent, 150); });
 }).catch((err) => {
